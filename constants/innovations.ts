@@ -27,20 +27,6 @@ export const INNOVATIONS: Innovation[] = [
     linkLabel: 'Visitar o portal',
   },
   {
-    id: 'clube',
-    short: 'Clube de Vantagens',
-    kicker: 'Convention & Visitors Bureau',
-    title: 'O desconto começa no check-in',
-    body: 'O hotel apresenta o Clube ao hóspede, que escolhe um benefício e usa o QR Code no restaurante, no parque ou na loja associada.',
-    points: [
-      'Funciona pela web, sem baixar aplicativo',
-      'Vouchers guardados no celular do visitante',
-      'Mostra ao Convention por onde o turista circula',
-    ],
-    href: 'https://www.visitecamposdojordao.org.br/club/beneficios',
-    linkLabel: 'Ver os benefícios',
-  },
-  {
     id: 'explorer',
     short: 'City Explorer',
     kicker: 'O guia da cidade',

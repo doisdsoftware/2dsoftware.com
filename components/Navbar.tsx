@@ -1,12 +1,11 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
-import logoUrl from '../logo/2d-software.webp';
+import logoUrl from '../logo/2d-simbolo.webp';
 import { NAV_ITEMS } from '../constants';
 import { handleInternalHashClick } from '../utils/scrollToHash';
 import { MENU_TRANSITION } from '../utils/motion';
 import { useActiveSection } from '../utils/useActiveSection';
-
 
 const Navbar: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -16,6 +15,8 @@ const Navbar: React.FC = () => {
     []
   );
   const activeSection = useActiveSection(sectionIds);
+  /** No topo, a barra fica transparente sobre a abertura escura. */
+  const onDark = !isScrolled;
 
   useEffect(() => {
     let ticking = false;
@@ -91,12 +92,12 @@ const Navbar: React.FC = () => {
               alt=""
               width={44}
               height={44}
-              className="w-full h-full object-contain"
+              className={`w-full h-full object-contain ${onDark ? 'brightness-0 invert' : ''}`}
               loading="eager"
               decoding="async"
             />
           </div>
-          <span className="hidden sm:inline-block text-[15px] font-semibold tracking-tight text-ink">
+          <span className={`hidden sm:inline-block text-base font-bold tracking-tight ${onDark ? 'text-white' : 'text-ink'}`}>
             2D Software
           </span>
         </a>
@@ -113,7 +114,7 @@ const Navbar: React.FC = () => {
                     : undefined
                 }
                 data-active={activeSection === id ? 'true' : 'false'}
-                className="nav-link whitespace-nowrap text-xs sm:text-sm font-medium"
+                className={`nav-link ${onDark ? 'nav-link-dark' : ''} whitespace-nowrap text-xs sm:text-sm font-medium`}
               >
                 {item.label}
               </a>
@@ -131,7 +132,7 @@ const Navbar: React.FC = () => {
 
         <button
           type="button"
-          className="lg:hidden touch-manipulation text-ink p-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+          className={`lg:hidden touch-manipulation ${onDark ? 'text-white' : 'text-ink'} p-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2`}
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-nav-menu"

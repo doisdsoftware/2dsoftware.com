@@ -175,8 +175,8 @@ const InnovationSection: React.FC = () => {
             ))}
           </div>
         </div>
-        <p className="pointer-events-none absolute right-4 top-20 mb-0 text-[11px] text-slate-400 sm:right-6">
-          Mapa ilustrativo de Campos do Jordão
+        <p className="pointer-events-none absolute right-4 top-16 mb-0 max-w-[20rem] text-right text-[10px] leading-snug text-slate-400 sm:right-6 sm:max-w-none sm:text-[11px]">
+          Relevo e imagem de satélite reais. Contém dados Copernicus Sentinel 2026 modificados.
         </p>
       </div>
     </section>

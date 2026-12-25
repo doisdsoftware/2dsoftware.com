@@ -686,15 +686,48 @@ p { margin-bottom: 1rem; color: var(--ink-muted); }
   transition: transform 700ms var(--ease-out);
 }
 
-/* Abertura: telas reais empilhadas em perspectiva */
+/* Abertura: a serra real ao entardecer, com as telas em perspectiva */
+.hero {
+  background: linear-gradient(180deg, #071533 0%, #10306b 34%, #3a69a8 58%, #86a9cf 74%, #0b1f3f 100%);
+}
+
+.hero-land {
+  height: 58%;
+  transform: translate3d(calc(var(--mx, 0) * -22px), calc(var(--my, 0) * -10px), 0);
+  transition: transform 700ms var(--ease-out);
+}
+
+.hero-veil {
+  background:
+    linear-gradient(0deg, rgba(5, 15, 38, 0.94) 0%, rgba(5, 15, 38, 0.5) 18%, transparent 42%),
+    linear-gradient(90deg, rgba(5, 15, 38, 0.72) 0%, rgba(5, 15, 38, 0.42) 38%, transparent 66%);
+}
+
 .hero-stage {
   perspective: 1500px;
 }
 
 .hero-stack {
   transform-style: preserve-3d;
-  transform: rotateX(var(--hero-rx, 5deg)) rotateY(var(--hero-ry, -13deg)) rotateZ(1deg);
-  transition: transform 500ms var(--ease-out);
+  transform: rotateX(calc(5deg - var(--my, 0) * 7deg)) rotateY(calc(-13deg + var(--mx, 0) * 11deg)) rotateZ(1deg);
+  transition: transform 600ms var(--ease-out);
+}
+
+.nav-link.nav-link-dark,
+.nav-link.nav-link-dark:hover {
+  color: #fff;
+}
+
+/* Clientes */
+.client-art {
+  transition: transform 700ms var(--ease-out);
+  filter: drop-shadow(0 18px 24px rgba(2, 8, 23, 0.28));
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .client-card:hover .client-art {
+    transform: scale(1.06) rotate(-2deg);
+  }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {

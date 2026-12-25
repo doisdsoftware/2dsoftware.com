@@ -8,10 +8,10 @@ import Features from './components/Features';
 import TechSection from './components/TechSection';
 import GlobeSection from './components/GlobeSection';
 import Portfolio from './components/Portfolio';
+import Clients from './components/Clients';
 import InnovationSection from './components/InnovationSection';
 import SitesSection from './components/SitesSection';
 import Footer from './components/Footer';
-import AnimatedBackground from './components/AnimatedBackground';
 import ConsentGate from './components/ConsentGate';
 
 const App: React.FC = () => {
@@ -53,7 +53,6 @@ const App: React.FC = () => {
      navegadores mobile, fixed + overflow no ancestral quebra hit-testing/toques. */
   return (
     <>
-      <AnimatedBackground />
       <ConsentGate />
       <Navbar />
       <div className="min-h-screen overflow-x-clip">
@@ -63,6 +62,7 @@ const App: React.FC = () => {
           <GlobeSection />
           <Products />
           <Portfolio />
+          <Clients />
           <InnovationSection />
           <SitesSection />
           <Features />

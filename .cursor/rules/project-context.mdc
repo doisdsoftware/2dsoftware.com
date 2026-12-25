@@ -39,18 +39,18 @@ constants/consent.ts # LGPD banner: localStorage, CONSENT_POLICY_VERSION=4
 utils/scrollToHash.ts # Navegação âncora com offset da navbar (mobile-safe)
 components/          # UI por seção
 logo/                # Logos dos apps (PNG)
-textures/            # earth-day.jpg, earth-normal.jpg, earth-clouds.png, earth-lights.png
+textures/            # earth-day.jpg, earth-normal.jpg, earth-clouds.png
 src/styles/cards-3d.css
 ```
 
 ## Fluxo da página (`App.tsx`)
 Ordem no `<main>`:
-1. **Hero** — H1 “Software de alto impacto”, telas reais do portfólio em perspectiva, CTAs WhatsApp + `#portfolio`
+1. **Hero** — título, CTAs, telas reais em perspectiva sobre a serra real (`assets/mapa/serra.webp`) e faixa com nomes de clientes
 2. **About** `#sobre` — história Mantiqueira, especialidades
 3. **GlobeApps** `#ecossistema` — globo Terra 3D + sprites dos apps
 4. **Products** `#produtos` — cards de `PRODUCTS` (links externos)
-5. **Portfolio** `#portfolio` — sites feitos e empresas clientes (`constants/portfolio.ts`, telas em `assets/portfolio/`)
-6. **InnovationSection** `#inovacoes` — palco 3D fixo que avança com o scroll (`constants/innovations.ts` + `InnovationScene.tsx`; a ordem dos textos segue `SHOTS`)
+5. **Portfolio** `#portfolio` — sites feitos (`PROJECTS` em `constants/portfolio.ts`), depois **Clients** `#clientes` (`CLIENTS`)
+6. **InnovationSection** `#inovacoes` — palco 3D fixo que avança com o scroll (`constants/innovations.ts` + `InnovationScene.tsx`; a ordem dos textos segue `SHOTS`). Mapa em `components/innovation/terrain.tsx`: relevo real (Terrain Tiles) e imagem Sentinel-2; manter o crédito Copernicus na tela
 7. **SitesSection** `#sites`
 8. **Features** `#vantagens`
 9. **TechSection** `#tecnologia`
@@ -58,7 +58,7 @@ Ordem no `<main>`:
 
 O wrapper da página usa `overflow-x-clip`. Não trocar por `overflow-x-hidden`: isso desliga o `sticky` da seção 3D.
 
-**Fora do main:** `AnimatedBackground` (fixo, araucárias, neve digital, bondinho), `ConsentGate`, `Navbar` (fixo z-70/110).
+**Fora do main:** `ConsentGate` e `Navbar` (fixo, transparente sobre a abertura escura).
 
 ## Navegação
 - `NAV_ITEMS` (navbar): Sobre, Globo, Produtos, Portfólio, Inovações, Sites, Vantagens — **sem** Tecnologia
@@ -82,7 +82,7 @@ Logos no globo: `GlobeApps` `IMAGE_MAP` por `product.id` + imports em `logo/`.
 - Alterar política → incrementar `CONSENT_POLICY_VERSION` em `constants/consent.ts`
 
 ## Globo (`GlobeApps.tsx`)
-- `EarthScene` com texturas reais (day, normal, clouds, lights)
+- `EarthScene` com texturas reais (day, normal, clouds), iluminado de dia
 - `Sprites` — bolhas com logos, oclusão atrás do globo (ghost), conexões com partículas
 - `GlobeAmbientBridge` — cometas Framer Motion sobre o fundo (respeita `prefers-reduced-motion`)
 - Drag + auto-rotação; responsivo (raio/altura por viewport)

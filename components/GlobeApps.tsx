@@ -24,7 +24,6 @@ const IMAGE_MAP: Record<string, string> = {
 import earthDayImg from '../textures/earth-day.jpg';
 import earthNormalImg from '../textures/earth-normal.jpg';
 import earthCloudsImg from '../textures/earth-clouds.png';
-import earthLightsImg from '../textures/earth-lights.png';
 
 // Fresnel atmosphere shader – glows brighter at the planet's rim
 const ATMO_VERT = `
@@ -284,23 +283,23 @@ const EarthScene: React.FC<{
   radius: number;
   dragRef: React.MutableRefObject<any>;
 }> = ({ radius, dragRef }) => {
-  const [dayMap, normalMap, cloudMap, lightsMap] = useLoader(THREE.TextureLoader, [
+  const [dayMap, normalMap, cloudMap] = useLoader(THREE.TextureLoader, [
     earthDayImg,
     earthNormalImg,
     earthCloudsImg,
-    earthLightsImg,
   ]);
 
   useEffect(() => {
-    [dayMap, normalMap, cloudMap, lightsMap].forEach((tex) => {
+    [dayMap, normalMap, cloudMap].forEach((tex) => {
       if (!tex) return;
-      try { (tex as any).colorSpace = (THREE as any).SRGBColorSpace; } catch {}
+      // O mapa de relevo não é cor: só os outros usam sRGB.
+      if (tex !== normalMap) (tex as any).colorSpace = THREE.SRGBColorSpace;
       tex.generateMipmaps = true;
       tex.minFilter = THREE.LinearMipmapLinearFilter;
       tex.magFilter = THREE.LinearFilter;
       tex.needsUpdate = true;
     });
-  }, [dayMap, normalMap, cloudMap, lightsMap]);
+  }, [dayMap, normalMap, cloudMap]);
 
   // Cloud layer independent rotation
   const cloudRef = useRef<THREE.Mesh>(null);
@@ -331,19 +330,16 @@ const EarthScene: React.FC<{
         <meshStandardMaterial
           map={dayMap}
           normalMap={normalMap}
-          normalScale={new THREE.Vector2(2, 2)}
+          normalScale={new THREE.Vector2(1.2, 1.2)}
           metalness={0.05}
           roughness={0.55}
-          emissiveMap={lightsMap}
-          emissive="#ffcc66"
-          emissiveIntensity={1.5}
         />
       </mesh>
 
       {/* Cloud layer */}
       <mesh ref={cloudRef as any}>
         <sphereGeometry args={[radius * 1.008, 48, 48]} />
-        <meshStandardMaterial map={cloudMap} transparent opacity={0.3} depthWrite={false} />
+        <meshStandardMaterial map={cloudMap} transparent opacity={0.55} depthWrite={false} />
       </mesh>
 
       
@@ -562,6 +558,8 @@ const Sprites: React.FC<{ positions: THREE.Vector3[]; parentRef: React.RefObject
         ctx.arc(size/2, size/2, size/2 - 2, 0, Math.PI*2);
         ctx.closePath();
         ctx.clip();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
         // draw image covering the canvas (cover)
         const iw = img.width || size;
         const ih = img.height || size;
@@ -582,8 +580,8 @@ const Sprites: React.FC<{ positions: THREE.Vector3[]; parentRef: React.RefObject
         ctx.beginPath();
         ctx.arc(size/2, size/2, size/2 - 6, 0, Math.PI*2);
         ctx.closePath();
-        ctx.lineWidth = Math.max(2, Math.floor(size * 0.02));
-        ctx.strokeStyle = 'rgba(12,12,14,0.95)';
+        ctx.lineWidth = Math.max(2, Math.floor(size * 0.04));
+        ctx.strokeStyle = 'rgba(255,255,255,0.98)';
         ctx.stroke();
         const newTex = new THREE.CanvasTexture(c);
         newTex.generateMipmaps = true;
@@ -1035,48 +1033,9 @@ const GlobeApps: React.FC = () => {
     };
   }, []);
 
-  /** Muitas paradas próximas evitam faixas / “linhas” entre cores no degradê. */
+  /** Céu de dia: claro nas bordas para se unir às seções vizinhas. */
   const sectionGradient =
-    'linear-gradient(180deg,' +
-    [
-      '#f8fafc 0%',
-      '#e8f0fa 3%',
-      '#d4e4f6 6%',
-      '#bdd6f2 9%',
-      '#a4c8ee 12%',
-      '#8bbae8 15%',
-      '#74ace2 18%',
-      '#5e9edc 21%',
-      '#4a90d6 24%',
-      '#3882ce 27%',
-      '#2874c6 30%',
-      '#1e68bc 33%',
-      '#165cb2 36%',
-      '#1050a6 39%',
-      '#0c469c 42%',
-      '#0a3e92 45%',
-      '#083888 48%',
-      '#07327e 51%',
-      '#062e76 54%',
-      '#052a6e 57%',
-      '#042868 60%',
-      '#042868 63%',
-      '#052a6e 66%',
-      '#062e76 69%',
-      '#07327e 72%',
-      '#083888 75%',
-      '#0a3e92 78%',
-      '#0e4a9e 81%',
-      '#1458aa 84%',
-      '#1e68bc 87%',
-      '#2e7cc8 90%',
-      '#4a90d6 92%',
-      '#74ace2 94%',
-      '#a4c8ee 96%',
-      '#d4e4f6 98%',
-      '#ffffff 100%',
-    ].join(', ') +
-    ')';
+    'linear-gradient(180deg, #f8fafc 0%, #dcecfb 12%, #a9d3f7 32%, #7cbcf2 54%, #a5d2f7 76%, #e3f0fc 92%, #f8fafc 100%)';
 
   return (
     <section
@@ -1105,11 +1064,9 @@ const GlobeApps: React.FC = () => {
         }}
       >
         <SetCameraRef />
-        <hemisphereLight skyColor={0xaaccee} groundColor={0x223344} intensity={0.5} />
-        <ambientLight intensity={0.35} />
-        <directionalLight position={[5, 3, 8]} intensity={1.6} color="#fff5e6" />
-        <directionalLight position={[-4, -2, -6]} intensity={0.15} color="#334466" />
-        <pointLight position={[-10, -10, -10]} intensity={0.2} color="#182848" />
+        <hemisphereLight args={['#ffffff', '#9cc7f0', 2.1]} />
+        <ambientLight intensity={0.9} />
+        <directionalLight position={[4, 4, 8]} intensity={2.6} color="#fffaf0" />
 
         <AutoRotate />
 
