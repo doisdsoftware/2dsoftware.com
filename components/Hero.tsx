@@ -65,11 +65,10 @@ const Hero: React.FC = () => {
       <div className="container mx-auto grid flex-1 items-center gap-10 pb-10 lg:grid-cols-[1fr_1.08fr] lg:gap-12">
         <div className="max-w-xl">
           <h1 className="hero-title mb-5 text-[2.35rem] font-extrabold leading-[1.04] text-white sm:text-6xl lg:text-[3.9rem] xl:text-[4.4rem]">
-            Tecnologia que move Campos do Jordão
+            Software de alto impacto
           </h1>
           <p className="hero-copy mb-8 max-w-[46ch] text-base leading-relaxed text-slate-200 sm:text-lg">
-            Criamos o portal de turismo do Convention Bureau, o guia da cidade e os sistemas que restaurantes, lojas e
-            oficinas usam para vender e atender.
+            Interfaces claras, código escalável e produtos que resolvem o dia a dia de negócios reais.
           </p>
           <div className="hero-cta flex flex-col gap-3 sm:flex-row">
             <a
