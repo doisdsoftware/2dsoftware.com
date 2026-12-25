@@ -1,9 +1,10 @@
 
 import React from 'react';
-import imgCardapio from './logo/App cardapio.png';
 import imgFidelidade from './logo/Logo app fidelidade.png';
 import { 
-  Smartphone, 
+  Smartphone,
+  CalendarCheck,
+  WalletCards,
   Map as MapIcon, 
   Receipt, 
   Code2, 
@@ -19,6 +20,8 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Sobre', href: '#sobre' },
   { label: 'Globo', href: '#ecossistema' },
   { label: 'Produtos', href: '#produtos' },
+  { label: 'Portfólio', href: '#portfolio' },
+  { label: 'Inovações', href: '#inovacoes' },
   { label: 'Sites', href: '#sites' },
   { label: 'Vantagens', href: '#vantagens' },
 ];
@@ -57,41 +60,43 @@ export const PRODUCTS: Product[] = [
   {
     id: 'explorer',
     title: 'City Explorer',
-    description: 'Guia interativo com pontos de interesse, rotas e recomendações locais para turistas.',
+    description: 'Guia digital de Campos do Jordão com mapa, roteiros, pontos turísticos e cupons do comércio local.',
     icon: <MapIcon className="w-8 h-8" />,
-    href: 'https://cityexplorer.2dsoftware.com.br/',
+    href: 'https://www.cityexplorer.site/',
     features: [
-      'Mapas com filtros inteligentes',
-      'Sugestões personalizadas',
-      'Integração com parceiros locais',
-      'Experiência mobile-first'
+      'Mapa ao vivo com pontos turísticos e comércio',
+      'Roteiros prontos e rota até cada lugar',
+      'Vouchers de desconto dos parceiros',
+      'Guias escritos pela nossa equipe',
+      'Instala no celular como aplicativo'
     ]
   },
   {
-    id: 'agendai',
-    title: 'App AgendAI',
-    description: 'Agenda inteligente para gerenciamento de compromissos com assistente automatizado.',
-    icon: <Smartphone className="w-8 h-8" />,
-    href: 'https://agendai.2dsoftware.com.br/',
+    id: 'agendaguia',
+    title: 'AgendaGuia',
+    description: 'Agenda online para receber reservas de clientes e grupos, com horários por serviço, PIX e WhatsApp no mesmo painel.',
+    icon: <CalendarCheck className="w-8 h-8" />,
+    href: 'https://agendaguia-production.up.railway.app/',
     features: [
-      'Agendamento automatizado',
-      'Lembretes por push',
-      'Sincronização com calendários',
-      'Relatórios e histórico de atendimentos'
+      'Calendário com as reservas de cada dia',
+      'Horários e limites definidos por serviço',
+      'Pagamento por PIX com comprovante pelo WhatsApp',
+      'Cadastro de guias de turismo e dos grupos que eles trazem',
+      'Acesso próprio para a equipe do estabelecimento'
     ]
   },
   {
-    id: 'cardapio',
-    title: 'App Cardápio',
-    description: 'Cardápio digital interativo para restaurantes com pedidos via QR Code e gestão de mesas.',
-    icon: <Smartphone className="w-8 h-8" />,
-    href: 'https://cardapiomesa.2dsoftware.com.br/',
-    image: imgCardapio,
+    id: 'contas',
+    title: 'Contas',
+    description: 'Gestão financeira e ponto do trabalho no mesmo aplicativo: o que entra, o que sai, o que sobra e quantas horas você fez.',
+    icon: <WalletCards className="w-8 h-8" />,
+    href: 'https://contas-ivory.vercel.app/',
     features: [
-      'Cardápio com imagens e descrições',
-      'Pedidos diretos para cozinha',
-      'Gerenciamento de mesas',
-      'Integração com PDV'
+      'Lançamentos no calendário, dia por dia',
+      'Previsão de quanto sobra no fim do mês',
+      'Cartões, faturas, parcelas e contas recorrentes',
+      'Ponto do trabalho com hora extra e saldo de horas',
+      'Instala no celular como aplicativo'
     ]
   }
 ];

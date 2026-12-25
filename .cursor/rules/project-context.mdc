@@ -45,30 +45,34 @@ src/styles/cards-3d.css
 
 ## Fluxo da página (`App.tsx`)
 Ordem no `<main>`:
-1. **Hero** (`#` implícito) — H1 “Software de alto impacto”, terminal animado, CTAs WhatsApp + `#produtos`
+1. **Hero** — H1 “Software de alto impacto”, telas reais do portfólio em perspectiva, CTAs WhatsApp + `#portfolio`
 2. **About** `#sobre` — história Mantiqueira, especialidades
-3. **GlobeApps** `#ecossistema` — globo Terra 3D + sprites dos apps + `GlobeAmbientBridge` (cometas CSS)
+3. **GlobeApps** `#ecossistema` — globo Terra 3D + sprites dos apps
 4. **Products** `#produtos` — cards de `PRODUCTS` (links externos)
-5. **SitesSection** `#sites` — serviços de sites + card “Destaques” (tech badges)
-6. **Features** `#vantagens` — grid clicável → modal com detalhes (`FEATURES`)
-7. **TechSection** `#tecnologia` — tipos de aplicação (mobile, SaaS, mapas…)
-8. **Footer** — CTAs, mapa do site, modais legais, Instagram
+5. **Portfolio** `#portfolio` — sites feitos e empresas clientes (`constants/portfolio.ts`, telas em `assets/portfolio/`)
+6. **InnovationSection** `#inovacoes` — palco 3D fixo que avança com o scroll (`constants/innovations.ts` + `InnovationScene.tsx`; a ordem dos textos segue `SHOTS`)
+7. **SitesSection** `#sites`
+8. **Features** `#vantagens`
+9. **TechSection** `#tecnologia`
+10. **Footer**
+
+O wrapper da página usa `overflow-x-clip`. Não trocar por `overflow-x-hidden`: isso desliga o `sticky` da seção 3D.
 
 **Fora do main:** `AnimatedBackground` (fixo, araucárias, neve digital, bondinho), `ConsentGate`, `Navbar` (fixo z-70/110).
 
 ## Navegação
-- `NAV_ITEMS` (navbar): Sobre, Globo, Produtos, Sites, Vantagens — **sem** Tecnologia
+- `NAV_ITEMS` (navbar): Sobre, Globo, Produtos, Portfólio, Inovações, Sites, Vantagens — **sem** Tecnologia
 - `footerNav` inclui também **Tecnologia** `#tecnologia`
 - Âncoras: `handleInternalHashClick` + `scroll-margin-top` em `index.css`
 
 ## Produtos (`constants.tsx` → globo + cards)
 | id | título | URL produção |
 |----|--------|----------------|
-| fidelidade | App Cartão Fidelidade | `https://appfidelidade-production.up.railway.app/` |
+| fidelidade | PDV | `https://pdvonline.2dsoftware.com.br/login` |
 | delivery | App Delivery | `https://cardapiodelivery.2dsoftware.com.br/` |
-| explorer | City Explorer | `https://cityexplorer.2dsoftware.com.br/` |
-| agendai | App AgendAI | `https://agend-ai-jade.vercel.app/` |
-| cardapio | App Cardápio | `https://cardapiomesa.2dsoftware.com.br/` |
+| explorer | City Explorer | `https://www.cityexplorer.site/` |
+| agendaguia | AgendaGuia | `https://agendaguia-production.up.railway.app/` |
+| contas | Contas (finanças e ponto) | `https://contas-ivory.vercel.app/` |
 
 Logos no globo: `GlobeApps` `IMAGE_MAP` por `product.id` + imports em `logo/`.
 
@@ -82,9 +86,6 @@ Logos no globo: `GlobeApps` `IMAGE_MAP` por `product.id` + imports em `logo/`.
 - `Sprites` — bolhas com logos, oclusão atrás do globo (ghost), conexões com partículas
 - `GlobeAmbientBridge` — cometas Framer Motion sobre o fundo (respeita `prefers-reduced-motion`)
 - Drag + auto-rotação; responsivo (raio/altura por viewport)
-
-## Componentes legados (não usados no App)
-- `EcosystemSection.tsx`, `EcossistemaParticulas.tsx` — versões antigas do ecossistema
 
 ## Convenções de código
 - Conteúdo editável: preferir `constants.tsx` (produtos, features, nav)
@@ -105,5 +106,4 @@ Logos no globo: `GlobeApps` `IMAGE_MAP` por `product.id` + imports em `logo/`.
 ## Pontos de atenção
 - `tailwind.config.cjs` content `./**/*.{ts,tsx}` pode escanear `node_modules` (build lento)
 - Bundle JS grande (~1MB+) por Three.js
-- `logo.svg` referenciado no Navbar como fallback — verificar se existe em `logo/`
-- SEO: só `<title>` no HTML; meta OG ainda não implementadas
+- SEO: description, Open Graph (`public/og.jpg`), JSON-LD, `robots.txt` e `sitemap.xml`

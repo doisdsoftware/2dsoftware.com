@@ -1,95 +1,56 @@
-import React, { useState, useEffect } from 'react';
-import { ChevronDown, ChevronRight, MessageSquare, Sparkles } from 'lucide-react';
+import React, { useRef } from 'react';
+import { ChevronDown, ChevronRight, MessageSquare } from 'lucide-react';
+import { PROJECTS } from '../constants/portfolio';
 import { handleInternalHashClick } from '../utils/scrollToHash';
 import { selectProduct } from '../utils/productNav';
 import { prefersReducedMotion } from '../utils/motion';
+import BrowserFrame, { PhoneFrame } from './BrowserFrame';
 
-const TerminalAnimation: React.FC = () => {
-  const lines = [
-    'npm run dev',
-    'vite v6.4.1 ready in 300ms',
-    "import App from './App';",
-    "fetch('/api/sites').then(res => res.json()).then(console.log)",
-    'GET /api/products 200 OK',
-    'db.connect()',
-    'serviceWorker.register()',
-    "analytics.track('page_view', { path: '/' })",
-    'git add . && git commit -m "feat: deploy"',
-    'build: success',
-    'deploy: success',
-  ];
+const [convention, explorer] = PROJECTS;
 
-  const maxVisible = 4;
-  const [reduce, setReduce] = useState(prefersReducedMotion);
-  const [history, setHistory] = useState<string[]>(() =>
-    prefersReducedMotion() ? lines.slice(0, maxVisible) : []
-  );
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [charIndex, setCharIndex] = useState(0);
-  const [display, setDisplay] = useState('');
+/** Telas reais do portfólio em perspectiva; inclinam de leve com o mouse. */
+const HeroShowcase: React.FC = () => {
+  const ref = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => {
-      setReduce(mq.matches);
-      if (mq.matches) setHistory(lines.slice(0, maxVisible));
-    };
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
+  const onPointerMove = (e: React.PointerEvent) => {
+    const el = ref.current;
+    if (!el || e.pointerType !== 'mouse' || prefersReducedMotion()) return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.setProperty('--hero-ry', `${-13 + x * 12}deg`);
+    el.style.setProperty('--hero-rx', `${5 - y * 8}deg`);
+  };
 
-  useEffect(() => {
-    if (reduce) return;
-    let timeout: number;
-    const current = lines[currentIndex];
-
-    if (charIndex < current.length) {
-      timeout = window.setTimeout(() => {
-        const next = charIndex + 1;
-        setCharIndex(next);
-        setDisplay(current.slice(0, next));
-      }, 36);
-    } else {
-      timeout = window.setTimeout(() => {
-        setHistory((h) => {
-          const next = [...h, current];
-          if (next.length > maxVisible) next.shift();
-          return next;
-        });
-        setCurrentIndex((i) => (i + 1) % lines.length);
-        setCharIndex(0);
-        setDisplay('');
-      }, 650 + Math.random() * 350);
-    }
-
-    return () => window.clearTimeout(timeout);
-  }, [charIndex, currentIndex, reduce]);
-
-  if (reduce) {
-    return (
-      <>
-        {history.map((l, i) => (
-          <div key={i} className="text-emerald-300">
-            {l}
-          </div>
-        ))}
-      </>
-    );
-  }
+  const onPointerLeave = () => {
+    ref.current?.style.removeProperty('--hero-ry');
+    ref.current?.style.removeProperty('--hero-rx');
+  };
 
   return (
-    <>
-      {history.map((l, i) => (
-        <div key={i} className="text-emerald-300">
-          {l}
+    <div ref={ref} className="hero-stage" onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
+      <a
+        href="#portfolio"
+        onClick={(e) => handleInternalHashClick(e, '#portfolio')}
+        aria-label="Ver o portfólio"
+        className="hero-stack relative block pb-[14%] pt-[13%]"
+      >
+        <div className="absolute right-0 top-0 w-[76%]" style={{ transform: 'translateZ(-70px)' }}>
+          <BrowserFrame domain={explorer.domain} src={explorer.desktop} alt="" eager />
         </div>
-      ))}
-      <div className="text-emerald-300">
-        {display}
-        <span className="terminal-caret ml-0.5 align-[-0.05em] h-[1em]" aria-hidden />
-      </div>
-    </>
+        <div className="relative w-[90%]">
+          <BrowserFrame
+            domain={convention.domain}
+            src={convention.desktop}
+            alt="Portal Visite Campos do Jordão, criado pela 2D Software"
+            eager
+          />
+        </div>
+        <div className="absolute bottom-0 right-[1%] w-[25%]" style={{ transform: 'translateZ(70px)' }}>
+          <PhoneFrame src={explorer.mobile!} alt="City Explorer no celular" eager />
+        </div>
+      </a>
+    </div>
   );
 };
 
@@ -97,8 +58,8 @@ const chips = [
   { id: 'fidelidade', label: 'PDV online' },
   { id: 'delivery', label: 'Delivery' },
   { id: 'explorer', label: 'City Explorer' },
-  { id: 'agendai', label: 'AgendAI' },
-  { id: 'cardapio', label: 'Cardápio' },
+  { id: 'agendaguia', label: 'AgendaGuia' },
+  { id: 'contas', label: 'Finanças e ponto' },
 ];
 
 const Hero: React.FC = () => {
@@ -123,7 +84,7 @@ const Hero: React.FC = () => {
           </h1>
 
           <p className="hero-copy text-[0.9rem] sm:text-lg md:text-xl text-ink-muted mb-5 sm:mb-9 leading-relaxed max-w-[38ch] sm:max-w-[42ch] mx-auto lg:mx-0 font-medium">
-            Interfaces claras, código escalável e produtos que resolvem o dia a dia de negócios reais.
+            Criamos sites, sistemas e aplicativos que já movem o turismo, a cultura e o comércio de Campos do Jordão.
           </p>
 
           <div className="hero-cta flex flex-col sm:flex-row gap-2.5 sm:gap-4 mb-5 sm:mb-8 justify-center lg:justify-start w-full sm:w-auto">
@@ -135,11 +96,11 @@ const Hero: React.FC = () => {
               <span>Falar no WhatsApp</span>
             </a>
             <a
-              href="#produtos"
-              onClick={(e) => handleInternalHashClick(e, '#produtos')}
+              href="#portfolio"
+              onClick={(e) => handleInternalHashClick(e, '#portfolio')}
               className="pressable btn-ghost group flex items-center justify-center space-x-2 px-5 py-3 sm:px-8 sm:py-4 rounded-2xl font-bold min-h-[46px] sm:min-h-[48px] w-full sm:w-auto"
             >
-              <span>Nossas soluções</span>
+              <span>Ver portfólio</span>
               <ChevronRight className="cta-arrow w-5 h-5 text-brand" />
             </a>
           </div>
@@ -162,46 +123,8 @@ const Hero: React.FC = () => {
         </div>
 
         <div className="hero-panel relative flex flex-col items-center justify-center w-full">
-          <p className="lg:hidden text-sm font-bold text-ink-muted text-center mb-3 tracking-wide">
-            Evoluindo e modernizando sempre
-          </p>
-
-          <div className="relative z-10 w-full max-w-[22rem] sm:max-w-md lg:max-w-lg mx-auto">
-            <div
-              className="float-y absolute -left-2 sm:-left-6 -top-3 z-20 hidden sm:flex items-center gap-2 rounded-full border border-white/70 bg-white/95 px-3 py-1.5 text-xs font-bold text-brand shadow-panel"
-              aria-hidden
-            >
-              <span className="h-2 w-2 rounded-full bg-emerald animate-pulse" />
-              Online
-            </div>
-            <div
-              className="float-y-delayed absolute -right-1 sm:-right-5 bottom-8 z-20 hidden sm:flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand text-white px-3 py-1.5 text-xs font-bold shadow-glow"
-              aria-hidden
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              Deploy OK
-            </div>
-
-            <div className="absolute -inset-3 rounded-[28px] bg-gradient-to-tr from-brand/30 via-sky/20 to-emerald/25 blur-xl opacity-90" aria-hidden />
-            <div className="relative glass rounded-2xl sm:rounded-[28px] p-1.5 sm:p-3 border border-white/70 shadow-lift">
-              <div className="rounded-xl sm:rounded-2xl w-full bg-gradient-to-br from-slate-800 to-slate-950 flex items-stretch p-1.5 sm:p-3">
-                <div className="w-full rounded-lg bg-[#071032] border border-blue-500/25 p-3 sm:p-4 flex flex-col min-h-[180px] sm:min-h-[320px] md:min-h-[380px]">
-                  <div className="flex items-center gap-2 mb-3 sm:mb-4">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F57]" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FEBC2E]" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
-                    <div className="ml-2 text-[11px] sm:text-xs text-slate-400 font-medium tracking-wide truncate">
-                      2d-software — terminal
-                    </div>
-                  </div>
-                  <div className="flex-1 overflow-auto pr-1">
-                    <pre className="font-mono text-[11px] sm:text-sm md:text-base text-emerald-300 leading-5 sm:leading-7 whitespace-pre-wrap">
-                      <TerminalAnimation />
-                    </pre>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div className="w-full max-w-[26rem] sm:max-w-xl lg:max-w-none">
+            <HeroShowcase />
           </div>
         </div>
       </div>

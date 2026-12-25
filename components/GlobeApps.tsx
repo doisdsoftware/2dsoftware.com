@@ -6,18 +6,17 @@ import * as THREE from 'three';
 import { PRODUCTS } from '../constants';
 
 // Import local logos from `logo/` folder
-import imgCardapio from '../logo/App cardapio.png';
-import imgDelivery from '../logo/App delivery.png';
-import imgChat from '../logo/ChatGPT Image 14 de fev. de 2026, 19_14_24.png';
-import imgAgendAI from '../logo/Logo AgendAI.png';
-import imgExplorer from '../logo/logo app city explorer.png';
+import imgDelivery from '../logo/delivery.webp';
+import imgAgendaGuia from '../logo/agendaguia.webp';
+import imgContas from '../logo/contas.webp';
+import imgExplorer from '../logo/city-explorer.webp';
 import imgFidelidade from '../logo/Logo app fidelidade.png';
 
 const IMAGE_MAP: Record<string, string> = {
-  cardapio: imgCardapio,
   delivery: imgDelivery,
   explorer: imgExplorer,
-  agendai: imgAgendAI,
+  agendaguia: imgAgendaGuia,
+  contas: imgContas,
   fidelidade: imgFidelidade,
 };
 
@@ -569,15 +568,14 @@ const Sprites: React.FC<{ positions: THREE.Vector3[]; parentRef: React.RefObject
         const scale = Math.max(size / iw, size / ih);
         // determine adjustments by product id to avoid URL/index mismatches
         const productId = PRODUCTS[idx] && (PRODUCTS[idx] as any).id ? (PRODUCTS[idx] as any).id : null;
-        const isCardapio = productId === 'cardapio';
         const isDelivery = productId === 'delivery';
-        // Zoom extra no cardápio de mesa e no delivery (maior adjScale = imagem maior no círculo)
-        const adjScale = isCardapio ? scale * 1.18 : isDelivery ? scale * 1.08 : scale;
+        // Zoom extra no delivery (maior adjScale = imagem maior no círculo)
+        const adjScale = isDelivery ? scale * 1.08 : scale;
         const dw = iw * adjScale;
         const dh = ih * adjScale;
         // small vertical adjustments to better frame contents
         const dx = (size - dw) / 2;
-        const dy = (size - dh) / 2 + (isCardapio ? -size * 0.03 : isDelivery ? -size * 0.03 : 0);
+        const dy = (size - dh) / 2 + (isDelivery ? -size * 0.03 : 0);
         try { ctx.drawImage(img, 0, 0, iw, ih, dx, dy, dw, dh); } catch(e) { /* ignore draw errors */ }
         ctx.restore();
         // draw circular border (dark bubble outline)

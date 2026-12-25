@@ -7,6 +7,8 @@ import Products from './components/Products';
 import Features from './components/Features';
 import TechSection from './components/TechSection';
 import GlobeSection from './components/GlobeSection';
+import Portfolio from './components/Portfolio';
+import InnovationSection from './components/InnovationSection';
 import SitesSection from './components/SitesSection';
 import Footer from './components/Footer';
 import AnimatedBackground from './components/AnimatedBackground';
@@ -46,19 +48,22 @@ const App: React.FC = () => {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  /* Navbar e gates fixos ficam FORA do wrapper com overflow-x-hidden: em vários
+  /* overflow-x-clip (e não hidden) mantém o position: sticky da seção 3D funcionando.
+     Navbar e gates fixos ficam FORA do wrapper: em vários
      navegadores mobile, fixed + overflow no ancestral quebra hit-testing/toques. */
   return (
     <>
       <AnimatedBackground />
       <ConsentGate />
       <Navbar />
-      <div className="min-h-screen overflow-x-hidden">
+      <div className="min-h-screen overflow-x-clip">
         <main>
           <Hero />
           <About />
           <GlobeSection />
           <Products />
+          <Portfolio />
+          <InnovationSection />
           <SitesSection />
           <Features />
           <TechSection />
