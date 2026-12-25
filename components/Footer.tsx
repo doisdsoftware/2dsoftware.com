@@ -1,8 +1,8 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { MessageCircle, Mail, MapPin, Phone } from 'lucide-react';
 import { LEGAL, LEGAL_ADDRESS_LINE } from '../constants/legal';
 import { handleInternalHashClick } from '../utils/scrollToHash';
+import Reveal from './Reveal';
 
 const InstagramGlyph: React.FC<{ className?: string }> = ({ className }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -21,70 +21,67 @@ const footerNav = [
 
 const Footer: React.FC = () => {
   return (
-    <footer className="pt-24 pb-12 px-6 border-t border-blue-100 bg-white relative overflow-hidden">
-      <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-blue-200 to-transparent" />
-
+    <footer className="pt-14 sm:pt-20 pb-8 sm:pb-10 px-4 sm:px-6 border-t border-line bg-paper relative">
       <div className="container mx-auto relative z-10">
-        <div className="grid lg:grid-cols-2 gap-16 mb-24">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 text-left mb-6">
-              Pronto para o <span className="text-gradient">próximo nível?</span>
+        <Reveal>
+        <div className="grid lg:grid-cols-2 gap-10 sm:gap-12 lg:gap-16 mb-12 sm:mb-16">
+          <div className="text-center lg:text-left">
+            <p className="section-kicker justify-center lg:justify-start">Contato</p>
+            <h2 className="text-3xl sm:text-4xl font-bold text-ink mb-5 sm:mb-6">
+              Pronto para o <span className="text-gradient">próximo passo?</span>
             </h2>
-            <div className="flex flex-col sm:flex-row gap-5">
+            <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
               <a
                 href={LEGAL.whatsappUrl}
-                className="flex items-center justify-center space-x-3 px-10 py-5 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-xl shadow-blue-600/30"
+                className="pressable btn-accent cta-glow flex items-center justify-center space-x-3 px-7 py-4 rounded-2xl font-bold min-h-[48px]"
               >
-                <MessageCircle className="w-6 h-6" />
-                <span className="text-lg">WhatsApp</span>
+                <MessageCircle className="w-5 h-5" />
+                <span>WhatsApp</span>
               </a>
               <a
                 href={`mailto:${LEGAL.email}`}
-                className="flex items-center justify-center space-x-3 px-10 py-5 glass rounded-2xl font-bold hover:bg-blue-50 transition-all border border-blue-200 text-slate-700"
+                className="pressable btn-ghost flex items-center justify-center space-x-3 px-7 py-4 rounded-2xl font-bold min-h-[48px]"
                 aria-label={`Enviar e-mail para ${LEGAL.email}`}
               >
-                <Mail className="w-6 h-6" />
-                <span className="text-lg">Solicitar Orçamento</span>
+                <Mail className="w-5 h-5" />
+                <span>Solicitar orçamento</span>
               </a>
             </div>
-          </motion.div>
+          </div>
 
-          <div className="grid sm:grid-cols-2 gap-12">
+          <div className="grid sm:grid-cols-2 gap-8 sm:gap-10 text-center sm:text-left">
             <div>
-              <h3 className="text-sm font-black uppercase tracking-[0.2em] text-blue-600 mb-8">Nossa Base</h3>
-              <ul className="space-y-6">
-                <li className="flex items-center space-x-4 text-slate-600 font-bold group cursor-pointer">
-                  <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-all">
-                    <Phone className="w-5 h-5" />
+              <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-brand mb-5">Nossa base</h3>
+              <ul className="space-y-4">
+                <li className="flex items-center gap-3 text-ink-muted font-medium justify-center sm:justify-start">
+                  <div className="w-9 h-9 rounded-lg bg-brand-faint flex items-center justify-center text-brand shrink-0">
+                    <Phone className="w-4 h-4" />
                   </div>
                   <span>{LEGAL.whatsappDisplay}</span>
                 </li>
-                <li className="flex items-center space-x-4 text-slate-600 font-bold group cursor-pointer">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-all">
-                    <MapPin className="w-5 h-5" />
+                <li className="flex items-center gap-3 text-ink-muted font-medium justify-center sm:justify-start">
+                  <div className="w-9 h-9 rounded-lg bg-sky-faint flex items-center justify-center text-sky shrink-0">
+                    <MapPin className="w-4 h-4" />
                   </div>
                   <span>Campos do Jordão, SP — CEP {LEGAL.cep}</span>
                 </li>
               </ul>
             </div>
             <div>
-              <h3 className="text-sm font-black uppercase tracking-[0.2em] text-blue-600 mb-8">DNA 2D Software</h3>
-              <p className="text-slate-600 leading-relaxed text-lg font-medium">
-                Engenharia de software artesanal com rigor industrial. Nascidos na montanha para escalar o mundo.
+              <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-brand mb-5">DNA 2D Software</h3>
+              <p className="text-ink-muted leading-relaxed mb-0">
+                Engenharia artesanal com rigor industrial. Nascidos na montanha para escalar o mundo.
               </p>
-              <div className="mt-8 pt-8 border-t border-slate-100">
-                <div className="text-xs text-slate-400 font-black uppercase tracking-widest mb-2">Fundadores</div>
-                <div className="text-sm font-bold text-slate-900">Daniel Baisso • Douglas Moraes</div>
+              <div className="mt-6 pt-5 border-t border-line">
+                <div className="text-[11px] text-ink-muted/80 font-semibold uppercase tracking-wider mb-1">Fundadores</div>
+                <div className="text-sm font-semibold text-ink">Daniel Baisso · Douglas Moraes</div>
               </div>
             </div>
           </div>
         </div>
+        </Reveal>
 
-        <nav aria-label="Mapa do site" className="flex flex-wrap justify-center gap-x-6 gap-y-3 border-t border-slate-100 pt-10 text-sm font-semibold text-slate-600">
+        <nav aria-label="Mapa do site" className="flex flex-wrap justify-center gap-x-5 gap-y-2 border-t border-line pt-8 text-sm font-medium text-ink-muted">
           {footerNav.map((item) => (
             <a
               key={item.href}
@@ -94,44 +91,40 @@ const Footer: React.FC = () => {
                   ? (e) => handleInternalHashClick(e, item.href)
                   : undefined
               }
-              className="hover:text-blue-600 transition-colors"
+              className="hover:text-brand transition-colors duration-150"
             >
               {item.label}
             </a>
           ))}
         </nav>
 
-        <div className="flex flex-col gap-6 pt-12 border-t border-slate-100 text-slate-500 text-sm font-semibold md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-5 pt-8 border-t border-line mt-8 text-ink-muted text-sm font-medium md:flex-row md:items-end md:justify-between">
           <div className="text-center md:text-left space-y-1 leading-relaxed">
-            <p>
+            <p className="mb-0">
               © {new Date().getFullYear()} {LEGAL.tradeName} — {LEGAL.legalName}
             </p>
-            <p>CNPJ {LEGAL.cnpj} · Microempreendedor Individual (MEI)</p>
-            <p className="font-medium text-slate-500/90">{LEGAL_ADDRESS_LINE}</p>
+            <p className="mb-0">CNPJ {LEGAL.cnpj} · Microempreendedor Individual (MEI)</p>
+            <p className="mb-0 text-ink-muted/90">{LEGAL_ADDRESS_LINE}</p>
           </div>
-          <div className="flex flex-wrap justify-center md:justify-end items-center gap-4 md:gap-6">
-            <a href="/privacidade/" className="hover:text-blue-600 transition-colors">
+          <div className="flex flex-wrap justify-center md:justify-end items-center gap-4 md:gap-5">
+            <a href="/privacidade/" className="hover:text-brand transition-colors duration-150">
               Privacidade
             </a>
-            <a href="/termos/" className="hover:text-blue-600 transition-colors">
+            <a href="/termos/" className="hover:text-brand transition-colors duration-150">
               Termos de uso
             </a>
-            <a href="/exclusao-dados/" className="hover:text-blue-600 transition-colors">
+            <a href="/exclusao-dados/" className="hover:text-brand transition-colors duration-150">
               Exclusão de dados
             </a>
             <a
               href="https://www.instagram.com/2dsoftwares/"
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2 rounded-full p-0.5 transition-transform hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+              className="pressable inline-flex items-center gap-2 rounded-xl border border-brand/20 bg-brand-faint px-3 py-2 text-brand hover:border-brand/40"
               aria-label="Instagram @2dsoftwares"
             >
-              <span className="inline-flex items-center gap-2 rounded-full bg-gradient-to-tr from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] p-[2px] shadow-md shadow-pink-500/25">
-                <span className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-slate-900">
-                  <InstagramGlyph className="h-5 w-5 text-[#E1306C]" />
-                  <span className="font-bold tracking-tight">@2dsoftwares</span>
-                </span>
-              </span>
+              <InstagramGlyph className="h-4 w-4" />
+              <span className="font-semibold tracking-tight text-sm">@2dsoftwares</span>
             </a>
           </div>
         </div>

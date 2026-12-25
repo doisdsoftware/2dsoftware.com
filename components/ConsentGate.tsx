@@ -19,15 +19,15 @@ const ConsentGate: React.FC = () => {
       <aside
         role="complementary"
         aria-label="Informações de privacidade e termos"
-        className="pointer-events-auto w-full max-w-[min(100%,17.5rem)] rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2.5 shadow-lg shadow-slate-900/10 backdrop-blur-md sm:max-w-xs"
+        className="consent-enter pointer-events-auto w-full max-w-[min(100%,17.5rem)] rounded-xl border border-line bg-paper px-3 py-2.5 shadow-panel sm:max-w-xs"
       >
-        <p className="text-[10px] leading-snug text-slate-600 sm:text-[11px]">
+        <p className="text-[10px] leading-snug text-ink-muted sm:text-[11px] mb-0">
           Ao navegar, você concorda com o uso de dados conforme nossos{' '}
           <a
             href="/termos/"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-blue-600 underline decoration-blue-400/60 underline-offset-2 hover:text-blue-700"
+            className="font-semibold text-brand underline decoration-brand/40 underline-offset-2 hover:text-brand-soft"
           >
             Termos
           </a>
@@ -36,7 +36,7 @@ const ConsentGate: React.FC = () => {
             href="/privacidade/"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-blue-600 underline decoration-blue-400/60 underline-offset-2 hover:text-blue-700"
+            className="font-semibold text-brand underline decoration-brand/40 underline-offset-2 hover:text-brand-soft"
           >
             Privacidade
           </a>
@@ -45,7 +45,7 @@ const ConsentGate: React.FC = () => {
         <button
           type="button"
           onClick={accept}
-          className="mt-2 w-full rounded-lg bg-blue-600 py-1.5 text-center text-[11px] font-bold text-white shadow-sm transition hover:bg-blue-500 sm:text-xs"
+          className="pressable btn-accent mt-2 w-full rounded-lg py-1.5 text-center text-[11px] font-semibold sm:text-xs"
         >
           Aceitar e continuar
         </button>

@@ -1,4 +1,9 @@
 import type { MouseEvent } from 'react';
+import { prefersReducedMotion } from './motion';
+
+function scrollBehavior(): ScrollBehavior {
+  return prefersReducedMotion() ? 'auto' : 'smooth';
+}
 
 /** Altura reservada para a navbar fixa + folga de leitura */
 export function getNavScrollOffset(): number {
@@ -14,7 +19,7 @@ export function getNavScrollOffset(): number {
 /** Rola até o elemento com o id do hash (ex.: `#sites`). `#` sozinho = topo da página. */
 export function scrollToHash(hash: string): boolean {
   if (!hash || hash === '#') {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
     return true;
   }
   const id = hash.startsWith('#') ? hash.slice(1) : hash;
@@ -22,7 +27,7 @@ export function scrollToHash(hash: string): boolean {
   const el = document.getElementById(id);
   if (!el) return false;
   const y = el.getBoundingClientRect().top + window.scrollY - getNavScrollOffset();
-  window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+  window.scrollTo({ top: Math.max(0, y), behavior: scrollBehavior() });
   return true;
 }
 

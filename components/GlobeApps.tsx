@@ -98,7 +98,7 @@ const Connections: React.FC<{ positions: THREE.Vector3[]; radius?: number }> = (
   }, [edges, positions, radius]);
 
   // multiple moving star sprites per curve for density (increased slightly)
-  const perCurve = 6; // number of moving stars per curve
+  const perCurve = 3; // number of moving stars per curve
   const totalSprites = curves.length * perCurve;
   const glowRefs = useRef<Array<THREE.Sprite | null>>([]);
   const glowStates = useRef<number[]>([]);
@@ -328,7 +328,7 @@ const EarthScene: React.FC<{
           dragRef.current.down = false;
         }}
       >
-        <sphereGeometry args={[radius, 64, 64]} />
+        <sphereGeometry args={[radius, 48, 48]} />
         <meshStandardMaterial
           map={dayMap}
           normalMap={normalMap}
@@ -343,7 +343,7 @@ const EarthScene: React.FC<{
 
       {/* Cloud layer */}
       <mesh ref={cloudRef as any}>
-        <sphereGeometry args={[radius * 1.008, 64, 64]} />
+        <sphereGeometry args={[radius * 1.008, 48, 48]} />
         <meshStandardMaterial map={cloudMap} transparent opacity={0.3} depthWrite={false} />
       </mesh>
 
@@ -877,6 +877,7 @@ const GlobeApps: React.FC = () => {
       if (!g) return;
       // don't auto-rotate while dragging
       if ((dragRef.current && dragRef.current.down)) return;
+      if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       g.rotation.y += 0.12 * delta;
       g.rotation.x += 0.01 * delta;
     });
@@ -893,6 +894,29 @@ const GlobeApps: React.FC = () => {
   const containerHeight = baseHeight + TOP_EXTEND + BOTTOM_EXTEND;
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [hoverPos, setHoverPos] = useState<{ x: number; y: number } | null>(null);
+  const [sceneActive, setSceneActive] = useState(true);
+
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+    let visible = true;
+    const sync = () => {
+      setSceneActive(visible && document.visibilityState === 'visible');
+    };
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        sync();
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(el);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      io.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, []);
   // Improve mobile behavior: allow page scrolling when touching outside the canvas
   // and make the canvas capture pointer events only when the pointer is over it.
   useEffect(() => {
@@ -1066,7 +1090,9 @@ const GlobeApps: React.FC = () => {
     <div ref={wrapperRef} style={{ width: '100%', minHeight: 360, height: `calc(${containerHeight}px + 2cm)`, display: 'flex', justifyContent: 'center', alignItems: 'center', position: 'relative', zIndex: 20, overflow: 'visible', touchAction: 'pan-y', userSelect: 'none' }}>
       <Canvas
         camera={{ position: [0, 0, 8], fov: 50 }}
-        gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
+        dpr={viewportW < 640 ? [1, 1.25] : [1, 1.75]}
+        frameloop={sceneActive ? 'always' : 'never'}
+        gl={{ alpha: true, antialias: viewportW >= 640, powerPreference: 'high-performance' }}
         onCreated={({ gl }) => {
           gl.setClearColor(0x000000, 0);
         }}
@@ -1096,7 +1122,7 @@ const GlobeApps: React.FC = () => {
           {/* Planet Earth (textures loaded via useLoader + Suspense) */}
           <React.Suspense fallback={
             <mesh>
-              <sphereGeometry args={[globeRadius, 64, 64]} />
+              <sphereGeometry args={[globeRadius, 48, 48]} />
               <meshStandardMaterial color="#1a3a5c" metalness={0.1} roughness={0.7} />
             </mesh>
           }>

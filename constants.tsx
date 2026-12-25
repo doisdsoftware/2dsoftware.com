@@ -30,7 +30,7 @@ export const PRODUCTS: Product[] = [
     id: 'fidelidade',
     title: 'PDV',
     description: 'Ponto de venda online para registrar vendas, controlar caixa, emitir notas fiscais e acompanhar o fluxo do estabelecimento em tempo real.',
-    icon: <Receipt className="w-8 h-8 text-emerald-400" />,
+    icon: <Receipt className="w-8 h-8" />,
     href: 'https://pdvonline.2dsoftware.com.br/login',
     image: imgFidelidade,
     features: [
@@ -45,7 +45,7 @@ export const PRODUCTS: Product[] = [
     id: 'delivery',
     title: 'App Delivery',
     description: 'Sistema completo de pedidos online, gestão de entregas e integração com meios de pagamento.',
-    icon: <Smartphone className="w-8 h-8 text-blue-500" />,
+    icon: <Smartphone className="w-8 h-8" />,
     href: 'https://cardapiodelivery.2dsoftware.com.br/admin',
     features: [
       'Carrinho e checkout integrados',
@@ -58,7 +58,7 @@ export const PRODUCTS: Product[] = [
     id: 'explorer',
     title: 'City Explorer',
     description: 'Guia interativo com pontos de interesse, rotas e recomendações locais para turistas.',
-    icon: <MapIcon className="w-8 h-8 text-purple-500" />,
+    icon: <MapIcon className="w-8 h-8" />,
     href: 'https://cityexplorer.2dsoftware.com.br/',
     features: [
       'Mapas com filtros inteligentes',
@@ -71,7 +71,7 @@ export const PRODUCTS: Product[] = [
     id: 'agendai',
     title: 'App AgendAI',
     description: 'Agenda inteligente para gerenciamento de compromissos com assistente automatizado.',
-    icon: <Smartphone className="w-8 h-8 text-indigo-500" />,
+    icon: <Smartphone className="w-8 h-8" />,
     href: 'https://agendai.2dsoftware.com.br/',
     features: [
       'Agendamento automatizado',
@@ -84,7 +84,7 @@ export const PRODUCTS: Product[] = [
     id: 'cardapio',
     title: 'App Cardápio',
     description: 'Cardápio digital interativo para restaurantes com pedidos via QR Code e gestão de mesas.',
-    icon: <Smartphone className="w-8 h-8 text-amber-500" />,
+    icon: <Smartphone className="w-8 h-8" />,
     href: 'https://cardapiomesa.2dsoftware.com.br/',
     image: imgCardapio,
     features: [

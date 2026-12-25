@@ -6,7 +6,7 @@ import About from './components/About';
 import Products from './components/Products';
 import Features from './components/Features';
 import TechSection from './components/TechSection';
-import GlobeApps from './components/GlobeApps';
+import GlobeSection from './components/GlobeSection';
 import SitesSection from './components/SitesSection';
 import Footer from './components/Footer';
 import AnimatedBackground from './components/AnimatedBackground';
@@ -57,7 +57,7 @@ const App: React.FC = () => {
         <main>
           <Hero />
           <About />
-          <GlobeApps />
+          <GlobeSection />
           <Products />
           <SitesSection />
           <Features />

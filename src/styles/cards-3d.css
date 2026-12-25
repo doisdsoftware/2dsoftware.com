@@ -16,8 +16,10 @@
 .card-3d[data-elev="3"] { box-shadow: 0 20px 52px rgba(3,8,23,0.28); }
 
 /* Subtle 3D tilt on hover (mouse) */
-.card-3d:hover {
-  transform: perspective(900px) translateZ(8px) rotateX(3deg) rotateY(-3deg);
+@media (hover: hover) and (pointer: fine) {
+  .card-3d:hover {
+    transform: perspective(900px) translateZ(8px) rotateX(3deg) rotateY(-3deg);
+  }
 }
 
 /* Slight parallax when parent has .card-3d-active (for mobile/touch) */

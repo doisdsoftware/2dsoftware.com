@@ -1,31 +1,46 @@
-
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { ChevronRight, MessageSquare } from 'lucide-react';
+import { ChevronDown, ChevronRight, MessageSquare, Sparkles } from 'lucide-react';
 import { handleInternalHashClick } from '../utils/scrollToHash';
+import { selectProduct } from '../utils/productNav';
+import { prefersReducedMotion } from '../utils/motion';
 
 const TerminalAnimation: React.FC = () => {
   const lines = [
-    "npm run dev",
-    "vite v6.4.1 ready in 300ms",
+    'npm run dev',
+    'vite v6.4.1 ready in 300ms',
     "import App from './App';",
     "fetch('/api/sites').then(res => res.json()).then(console.log)",
-    "GET /api/products 200 OK",
-    "db.connect()",
-    "serviceWorker.register()",
+    'GET /api/products 200 OK',
+    'db.connect()',
+    'serviceWorker.register()',
     "analytics.track('page_view', { path: '/' })",
-    "git add . && git commit -m \"feat: deploy\"",
-    "build: success",
-    "deploy: success",
+    'git add . && git commit -m "feat: deploy"',
+    'build: success',
+    'deploy: success',
   ];
 
   const maxVisible = 4;
-  const [history, setHistory] = useState<string[]>([]);
+  const [reduce, setReduce] = useState(prefersReducedMotion);
+  const [history, setHistory] = useState<string[]>(() =>
+    prefersReducedMotion() ? lines.slice(0, maxVisible) : []
+  );
   const [currentIndex, setCurrentIndex] = useState(0);
   const [charIndex, setCharIndex] = useState(0);
   const [display, setDisplay] = useState('');
 
   useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => {
+      setReduce(mq.matches);
+      if (mq.matches) setHistory(lines.slice(0, maxVisible));
+    };
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    if (reduce) return;
     let timeout: number;
     const current = lines[currentIndex];
 
@@ -34,7 +49,7 @@ const TerminalAnimation: React.FC = () => {
         const next = charIndex + 1;
         setCharIndex(next);
         setDisplay(current.slice(0, next));
-      }, 40);
+      }, 36);
     } else {
       timeout = window.setTimeout(() => {
         setHistory((h) => {
@@ -45,106 +60,161 @@ const TerminalAnimation: React.FC = () => {
         setCurrentIndex((i) => (i + 1) % lines.length);
         setCharIndex(0);
         setDisplay('');
-      }, 700 + Math.random() * 400);
+      }, 650 + Math.random() * 350);
     }
 
     return () => window.clearTimeout(timeout);
-  }, [charIndex, currentIndex]);
+  }, [charIndex, currentIndex, reduce]);
+
+  if (reduce) {
+    return (
+      <>
+        {history.map((l, i) => (
+          <div key={i} className="text-emerald-300">
+            {l}
+          </div>
+        ))}
+      </>
+    );
+  }
 
   return (
     <>
       {history.map((l, i) => (
-        <div key={i} className="text-green-300">{l}</div>
+        <div key={i} className="text-emerald-300">
+          {l}
+        </div>
       ))}
-      <div className="text-green-300">
+      <div className="text-emerald-300">
         {display}
-        <span className="ml-1 animate-pulse">|</span>
+        <span className="terminal-caret ml-0.5 align-[-0.05em] h-[1em]" aria-hidden />
       </div>
     </>
   );
 };
 
+const chips = [
+  { id: 'fidelidade', label: 'PDV online' },
+  { id: 'delivery', label: 'Delivery' },
+  { id: 'explorer', label: 'City Explorer' },
+  { id: 'agendai', label: 'AgendAI' },
+  { id: 'cardapio', label: 'Cardápio' },
+];
 
 const Hero: React.FC = () => {
   return (
-    <section className="relative min-h-screen flex items-center pt-20 px-4 sm:px-6 overflow-hidden">
-      <div className="container mx-auto grid gap-8 sm:gap-16 items-center relative z-10 lg:grid-cols-[0.5fr_0.5fr]">
-        <motion.div
-          initial={{ opacity: 0, x: -50 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-        >
-          
-          
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black leading-[1.05] mb-6 md:mb-8 text-slate-900">
-            <span>Software </span>
+    <section className="relative min-h-[100svh] min-h-[100dvh] flex items-center pt-[calc(4.75rem+env(safe-area-inset-top,0px))] pb-14 sm:pb-20 md:pb-24 px-4 sm:px-6 overflow-hidden">
+      <div className="absolute inset-0 -z-10 pointer-events-none" aria-hidden>
+        <div className="absolute inset-0 bg-gradient-to-br from-brand-faint/90 via-mist to-sky-faint/60" />
+        <div className="orb-drift absolute -top-24 -right-16 w-[min(28rem,90vw)] h-[min(28rem,90vw)] rounded-full bg-brand/25 blur-[90px]" />
+        <div className="orb-drift-slow absolute top-[38%] -left-24 w-[min(22rem,80vw)] h-[min(22rem,80vw)] rounded-full bg-sky/25 blur-[80px]" />
+        <div className="absolute bottom-0 left-0 right-0 h-28 sm:h-36 bg-gradient-to-t from-mist to-transparent" />
+      </div>
+
+      <div className="container mx-auto grid gap-10 sm:gap-12 lg:gap-16 items-center relative z-10 lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="max-w-xl mx-auto lg:mx-0 text-center lg:text-left">
+          <p className="hero-kicker section-kicker mb-3 sm:mb-4 justify-center lg:justify-start">
+            2D Software · Campos do Jordão
+          </p>
+
+          <h1 className="hero-title text-[1.85rem] leading-[1.08] sm:text-5xl md:text-6xl lg:text-[4.15rem] font-extrabold mb-3 sm:mb-6">
+            Software{' '}
             <span className="text-gradient">de alto impacto</span>
           </h1>
-          
-          <p className="text-lg sm:text-xl lg:text-2xl text-slate-600 mb-8 md:mb-12 max-w-2xl leading-relaxed font-medium">
-            Transformamos ideias em software robusto: interfaces claras, código escalável e soluções que resolvem problemas reais.
+
+          <p className="hero-copy text-[0.9rem] sm:text-lg md:text-xl text-ink-muted mb-5 sm:mb-9 leading-relaxed max-w-[38ch] sm:max-w-[42ch] mx-auto lg:mx-0 font-medium">
+            Interfaces claras, código escalável e produtos que resolvem o dia a dia de negócios reais.
           </p>
-          
-          <div className="flex flex-col sm:flex-row gap-6">
-            <motion.a
+
+          <div className="hero-cta flex flex-col sm:flex-row gap-2.5 sm:gap-4 mb-5 sm:mb-8 justify-center lg:justify-start w-full sm:w-auto">
+            <a
               href="https://wa.me/5512991676955"
-              whileHover={{ scale: 1.05, y: -2 }}
-              whileTap={{ scale: 0.95 }}
-              className="flex items-center justify-center space-x-3 px-6 py-3 sm:px-10 sm:py-5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold transition-all shadow-xl shadow-blue-600/30"
+              className="pressable btn-accent cta-glow shimmer-bar flex items-center justify-center space-x-3 px-5 py-3 sm:px-8 sm:py-4 rounded-2xl font-bold text-[0.92rem] sm:text-base min-h-[46px] sm:min-h-[48px] w-full sm:w-auto"
             >
-              <MessageSquare className="w-6 h-6" />
-              <span className="text-lg">Falar no WhatsApp</span>
-            </motion.a>
-            <motion.a
+              <MessageSquare className="w-5 h-5 shrink-0" />
+              <span>Falar no WhatsApp</span>
+            </a>
+            <a
               href="#produtos"
               onClick={(e) => handleInternalHashClick(e, '#produtos')}
-              whileHover={{ scale: 1.05, y: -2 }}
-              whileTap={{ scale: 0.95 }}
-              className="flex items-center justify-center space-x-2 px-6 py-3 sm:px-10 sm:py-5 glass hover:bg-white rounded-2xl font-bold transition-all border border-blue-100 text-slate-700"
+              className="pressable btn-ghost group flex items-center justify-center space-x-2 px-5 py-3 sm:px-8 sm:py-4 rounded-2xl font-bold min-h-[46px] sm:min-h-[48px] w-full sm:w-auto"
             >
-              <span className="text-lg">Nossas Soluções</span>
-              <ChevronRight className="w-5 h-5" />
-            </motion.a>
+              <span>Nossas soluções</span>
+              <ChevronRight className="cta-arrow w-5 h-5 text-brand" />
+            </a>
           </div>
-        </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1 }}
-            className="relative flex flex-col items-center justify-center w-full lg:justify-end lg:pl-6 mt-6 lg:mt-0"
-          >
-            {/* Mobile-only headline above the terminal card, follows site title styles */}
-            <h3 className="md:hidden text-xl font-bold text-slate-900 text-center mb-4">Evoluindo e modernizando sempre</h3>
-            <div className="relative z-10 p-2 sm:p-3 glass rounded-2xl sm:rounded-[48px] shadow-2xl overflow-visible group border-transparent w-full max-w-xs sm:max-w-lg mx-auto mt-2 sm:mt-4">
-              <div className="absolute inset-0 bg-gradient-to-tr from-blue-500/8 via-transparent to-purple-500/8 opacity-50 transition-opacity duration-700 rounded-2xl sm:rounded-[48px]" />
-              <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.45 }} className="rounded-xl sm:rounded-[20px] w-full bg-gradient-to-br from-slate-800 to-slate-900 flex items-stretch p-2 sm:p-4">
-                <div className="w-full flex items-center justify-center">
-                  <div className="w-full rounded-lg sm:rounded-[14px] bg-[#071032] border border-transparent p-2 sm:p-4 flex flex-col min-h-[180px] sm:min-h-[420px] md:min-h-[460px]">
-                    <div className="flex items-center gap-2 mb-2 sm:mb-4">
-                      <span className="w-2 h-2 sm:w-3 sm:h-3 rounded-full bg-red-500" />
-                      <span className="w-2 h-2 sm:w-3 sm:h-3 rounded-full bg-amber-400" />
-                      <span className="w-2 h-2 sm:w-3 sm:h-3 rounded-full bg-emerald-400" />
-                      <div className="ml-2 sm:ml-3 text-xs text-slate-400">Terminal — 2d-software</div>
-                    </div>
-                    <div className="flex-1 overflow-auto pr-1 sm:pr-2">
-                      <pre className="font-mono text-xs sm:text-base md:text-lg text-green-300 leading-6 sm:leading-7 whitespace-pre-wrap">
-                        <TerminalAnimation />
-                      </pre>
+          <div className="hero-chips flex flex-wrap gap-2 justify-center lg:justify-start">
+            {chips.map((chip) => (
+              <a
+                key={chip.id}
+                href="#produtos"
+                onClick={(e) => {
+                  selectProduct(chip.id);
+                  handleInternalHashClick(e, '#produtos');
+                }}
+                className="pressable chip-float rounded-full border border-brand/25 bg-white/85 px-3 py-2 text-[11px] sm:text-xs font-semibold text-ink-soft shadow-sm min-h-[36px] inline-flex items-center hover:border-brand/45 hover:text-brand"
+              >
+                {chip.label}
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div className="hero-panel relative flex flex-col items-center justify-center w-full">
+          <p className="lg:hidden text-sm font-bold text-ink-muted text-center mb-3 tracking-wide">
+            Evoluindo e modernizando sempre
+          </p>
+
+          <div className="relative z-10 w-full max-w-[22rem] sm:max-w-md lg:max-w-lg mx-auto">
+            <div
+              className="float-y absolute -left-2 sm:-left-6 -top-3 z-20 hidden sm:flex items-center gap-2 rounded-full border border-white/70 bg-white/95 px-3 py-1.5 text-xs font-bold text-brand shadow-panel"
+              aria-hidden
+            >
+              <span className="h-2 w-2 rounded-full bg-emerald animate-pulse" />
+              Online
+            </div>
+            <div
+              className="float-y-delayed absolute -right-1 sm:-right-5 bottom-8 z-20 hidden sm:flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand text-white px-3 py-1.5 text-xs font-bold shadow-glow"
+              aria-hidden
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Deploy OK
+            </div>
+
+            <div className="absolute -inset-3 rounded-[28px] bg-gradient-to-tr from-brand/30 via-sky/20 to-emerald/25 blur-xl opacity-90" aria-hidden />
+            <div className="relative glass rounded-2xl sm:rounded-[28px] p-1.5 sm:p-3 border border-white/70 shadow-lift">
+              <div className="rounded-xl sm:rounded-2xl w-full bg-gradient-to-br from-slate-800 to-slate-950 flex items-stretch p-1.5 sm:p-3">
+                <div className="w-full rounded-lg bg-[#071032] border border-blue-500/25 p-3 sm:p-4 flex flex-col min-h-[180px] sm:min-h-[320px] md:min-h-[380px]">
+                  <div className="flex items-center gap-2 mb-3 sm:mb-4">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F57]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#FEBC2E]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
+                    <div className="ml-2 text-[11px] sm:text-xs text-slate-400 font-medium tracking-wide truncate">
+                      2d-software — terminal
                     </div>
                   </div>
+                  <div className="flex-1 overflow-auto pr-1">
+                    <pre className="font-mono text-[11px] sm:text-sm md:text-base text-emerald-300 leading-5 sm:leading-7 whitespace-pre-wrap">
+                      <TerminalAnimation />
+                    </pre>
+                  </div>
                 </div>
-              </motion.div>
+              </div>
             </div>
-            <div className="absolute -top-6 sm:-top-10 -right-6 sm:-right-10 w-24 sm:w-48 h-24 sm:h-48 bg-blue-200/50 blur-[40px] sm:blur-[80px] rounded-full animate-pulse" />
-          </motion.div>
+          </div>
+        </div>
       </div>
 
-      <div className="absolute bottom-0 left-0 w-full overflow-hidden transform rotate-180 opacity-40 pointer-events-none">
-        <svg viewBox="0 0 1200 120" preserveAspectRatio="none" className="relative block w-full h-[150px] fill-current text-blue-100">
-          <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z"></path>
-        </svg>
-      </div>
+      <a
+        href="#sobre"
+        onClick={(e) => handleInternalHashClick(e, '#sobre')}
+        className="scroll-cue absolute bottom-5 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-1 text-brand/70 hover:text-brand"
+        aria-label="Ir para Sobre"
+      >
+        <span className="text-[10px] font-bold uppercase tracking-[0.18em]">Explorar</span>
+        <ChevronDown className="h-5 w-5" />
+      </a>
     </section>
   );
 };
