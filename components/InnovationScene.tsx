@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { prefersReducedMotion } from '../utils/motion';
+import { rest } from '../utils/useStageProgress';
 import route from '../assets/mapa/rota.json';
 import { CalendarBoard, FinanceClock, PosTerminal } from './innovation/objects';
 import { FONT, makeTexture, type Vec3 } from './innovation/shapes';
@@ -44,6 +45,8 @@ const PLACES: Record<string, Place> = {
 
 type ChapterRef = React.MutableRefObject<number>;
 type Shared = { chapter: ChapterRef; still: boolean };
+/** Posição suavizada do scroll, escrita pela câmera. */
+type ScrollRef = React.MutableRefObject<number>;
 
 /** Vai de 0 a 1 com um leve salto quando o capítulo está ativo. */
 function useSpring(chapter: ChapterRef, id: number, delay = 0) {
@@ -322,8 +325,8 @@ const CityMap: React.FC<Shared & { follow: THREE.Vector3; near: React.MutableRef
 
 /** Sobe do piso girando, flutua e projeta luz embaixo de si. */
 const Station: React.FC<
-  Shared & { id: number; position: Vec3; rotationY?: number; scale?: number; glow: string; children: React.ReactNode }
-> = ({ id, position, rotationY = 0, scale = 1, glow, chapter, still, children }) => {
+  Shared & { id: number; scroll: ScrollRef; position: Vec3; rotationY?: number; scale?: number; glow: string; children: React.ReactNode }
+> = ({ id, position, rotationY = 0, scale = 1, glow, chapter, scroll, still, children }) => {
   const root = useRef<THREE.Group>(null);
   const body = useRef<THREE.Group>(null);
   const halo = useRef<THREE.Mesh>(null);
@@ -340,13 +343,17 @@ const Station: React.FC<
       }),
     []
   );
-  useFrame(({ clock }) => {
+  useFrame(({ clock, size }) => {
     const k = spring.current.v;
     if (!root.current || !body.current || !halo.current) return;
     const t = still ? 0 : clock.elapsedTime;
     root.current.visible = k > 0.01;
     body.current.scale.setScalar(Math.max(0.001, k * scale));
     body.current.position.y = THREE.MathUtils.lerp(FLOOR, position[1], k) + Math.sin(t * 1.1) * 0.05;
+    // No celular em pé, o objeto sobe junto com o dedo.
+    if (!still && size.width < 1024 && size.width < size.height) {
+      body.current.position.y += THREE.MathUtils.clamp(rest(scroll.current) - id, -1, 1) * 2.6;
+    }
     body.current.rotation.set(Math.sin(t * 0.7) * 0.035, rotationY + (1 - k) * 2.2 + Math.sin(t * 0.5) * 0.11, 0);
     (halo.current.material as THREE.MeshBasicMaterial).opacity = Math.min(1, k) * (0.5 + Math.sin(t * 2) * 0.08);
   });
@@ -419,6 +426,8 @@ const Studio: React.FC = () => {
   return null;
 };
 
+const aspectOf = (size: { width: number; height: number }) => size.width / size.height;
+
 const Rig: React.FC<{
   progress: React.MutableRefObject<number>;
   /** 0 a 1: quanto a câmera já chegou ao mapa. */
@@ -427,7 +436,8 @@ const Rig: React.FC<{
   /** Altura do relevo, depois que o mapa carrega. */
   ground: React.MutableRefObject<Relief | null>;
   still: boolean;
-}> = ({ progress, near, follow, ground, still }) => {
+  scroll: ScrollRef;
+}> = ({ progress, scroll, near, follow, ground, still }) => {
   const { camera, size } = useThree();
   const state = useRef({ p: progress.current, mx: 0, my: 0, chase: 0, wait: 0 });
   const pointer = useRef({ x: 0, y: 0 });
@@ -447,6 +457,7 @@ const Rig: React.FC<{
   useEffect(() => {
     const cam = camera as THREE.PerspectiveCamera;
     cam.fov = wide ? 40 : 54;
+    cam.updateProjectionMatrix();
     return () => cam.clearViewOffset();
   }, [camera, wide]);
 
@@ -458,7 +469,8 @@ const Rig: React.FC<{
   useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.1);
     const s = state.current;
-    s.p = still ? Math.round(progress.current) : THREE.MathUtils.damp(s.p, progress.current, 4, dt);
+    s.p = still ? Math.round(progress.current) : THREE.MathUtils.damp(s.p, progress.current, aspectOf(size) < 1 ? 9 : 4, dt);
+    scroll.current = s.p;
     const i = THREE.MathUtils.clamp(Math.floor(s.p), 0, SHOTS.length - 1);
     const a = SHOTS[i];
     const b = SHOTS[Math.min(SHOTS.length - 1, i + 1)];
@@ -469,13 +481,21 @@ const Rig: React.FC<{
     pos.y += Math.sin(t * Math.PI) * 0.7;
     near.current = THREE.MathUtils.clamp(1 - Math.abs(s.p - EXPLORER), 0, 1);
 
-    const aspect = size.width / size.height;
-    // Celulares baixos: a abertura tem menos espaço embaixo do texto.
+    const aspect = aspectOf(size);
+    // Celulares: o texto da abertura ficou mais baixo; a cena ocupa o meio da tela.
     const short = aspect < 1 && size.height < 740;
+    const tight = aspect < 1 && size.height < 620;
+    const mapZoom = aspect < 1 ? THREE.MathUtils.clamp(1 - Math.abs(s.p - EXPLORER), 0, 1) : 0;
     if (aspect < 1) {
       pos.sub(look);
-      pos.multiplyScalar(1 + (1 - aspect) * THREE.MathUtils.lerp(a.narrow, b.narrow, t));
-      if (short) pos.multiplyScalar(1.3 - 0.3 * Math.min(1, s.p));
+      const pull = THREE.MathUtils.lerp(a.narrow, b.narrow, t);
+      // No mapa do celular, a câmera chega perto para o relevo ocupar a tela.
+      const narrowScale = 1 + (1 - aspect) * pull;
+      pos.multiplyScalar(THREE.MathUtils.lerp(narrowScale, 0.96, mapZoom));
+      if (mapZoom < 0.98) {
+        if (tight) pos.multiplyScalar(1.48 - 0.28 * Math.min(1, s.p));
+        else if (short) pos.multiplyScalar(1.3 - 0.3 * Math.min(1, s.p));
+      }
       pos.add(look);
     }
 
@@ -489,7 +509,7 @@ const Rig: React.FC<{
     const c = THREE.MathUtils.smoothstep(s.chase, 0, 1);
     if (c > 0.001) {
       const turn = -0.45 + Math.sin(clock.elapsedTime * 0.09) * 0.35;
-      const far = aspect < 1 ? 1.25 : 1;
+      const far = aspect < 1 ? 1.05 : 1;
       tmp.set(Math.sin(turn) * 2.3 * far, 1.5 * far, Math.cos(turn) * 2.3 * far).add(car);
       // Não deixa a câmera atravessar um morro.
       if (ground.current) tmp.y = Math.max(tmp.y, ground.current(tmp.x, tmp.z) + 0.6);
@@ -505,10 +525,19 @@ const Rig: React.FC<{
       pos.applyAxisAngle(THREE.Object3D.DEFAULT_UP, Math.sin(clock.elapsedTime * 0.13) * 0.07 - s.mx * 0.09);
       pos.y -= s.my * 0.3;
     }
-    // Abre espaço para o texto: à esquerda no computador; no celular, em cima na abertura e embaixo nos capítulos.
+    // Abre espaço para o texto: à esquerda no computador; no celular, a cena fica acima do texto.
     const { width: w, height: h } = size;
-    const shift = THREE.MathUtils.lerp(short ? -0.3 : -0.22, 0.19, THREE.MathUtils.smootherstep(s.p, 0.15, 0.85));
-    (camera as THREE.PerspectiveCamera).setViewOffset(w, h, wide ? -w * 0.18 : 0, wide ? 0 : h * shift, w, h);
+    const introShift = aspect < 1 ? (tight ? 0.28 : short ? 0.2 : 0.16) : -0.22;
+    const chapterShift = THREE.MathUtils.lerp(introShift, 0.18, THREE.MathUtils.smootherstep(s.p, 0.15, 0.85));
+    // Sobe o mapa para o relevo ficar acima do título do capítulo.
+    const shift = THREE.MathUtils.lerp(chapterShift, 0.17, mapZoom);
+    const cam = camera as THREE.PerspectiveCamera;
+    const fov = wide ? 40 : THREE.MathUtils.lerp(54, 48, mapZoom);
+    if (cam.fov !== fov) {
+      cam.fov = fov;
+      cam.updateProjectionMatrix();
+    }
+    cam.setViewOffset(w, h, wide ? -w * 0.18 : 0, wide ? 0 : h * shift, w, h);
     camera.position.copy(pos.add(look));
     camera.lookAt(look);
   });
@@ -556,6 +585,9 @@ const InnovationScene: React.FC<SceneProps & { active: boolean; onReady: () => v
 }) => {
   const still = useMemo(prefersReducedMotion, []);
   const near = useRef(0);
+  const scroll = useRef(0);
+  // No celular, menos pixels para o scroll não engasgar.
+  const maxDpr = useMemo(() => (window.matchMedia('(max-width: 1023px)').matches ? 2 : 2.5), []);
   const ground = useRef<Relief | null>(null);
   const follow = useMemo(() => new THREE.Vector3(), []);
   // O mapa é a parte mais pesada: só carrega depois que a abertura está na tela.
@@ -565,32 +597,33 @@ const InnovationScene: React.FC<SceneProps & { active: boolean; onReady: () => v
     return () => window.clearTimeout(id);
   }, []);
   const shared: Shared = { chapter, still };
+  const stage = { ...shared, scroll };
   return (
     <Canvas
       camera={{ position: SHOTS[0].pos, fov: 40, near: 0.1, far: 80 }}
-      dpr={[1, 1.75]}
+      dpr={[1, maxDpr]}
       frameloop={active ? 'always' : 'never'}
       gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
       style={{ touchAction: 'pan-y' }}
     >
       <Studio />
       <directionalLight position={[-6, 9, 5]} intensity={1.6} color="#fff1d6" />
-      <Rig progress={progress} near={near} follow={follow} ground={ground} still={still} />
+      <Rig progress={progress} scroll={scroll} near={near} follow={follow} ground={ground} still={still} />
       <Floor near={near} still={still} />
       <Suspense fallback={null}>
-        <Station id={INTRO} position={INTRO_POS} rotationY={-0.12} glow="#3b82f6" {...shared}>
+        <Station id={INTRO} position={INTRO_POS} rotationY={-0.12} glow="#3b82f6" {...stage}>
           <Solutions still={still} />
         </Station>
-        <Station id={PDV} position={PDV_POS} rotationY={0.42} scale={0.86} glow="#3b82f6" {...shared}>
+        <Station id={PDV} position={PDV_POS} rotationY={0.42} scale={0.86} glow="#3b82f6" {...stage}>
           <PosTerminal still={still} />
         </Station>
-        <Station id={AGENDA} position={AGENDA_POS} rotationY={-0.2} scale={0.86} glow="#10b981" {...shared}>
+        <Station id={AGENDA} position={AGENDA_POS} rotationY={-0.2} scale={0.86} glow="#10b981" {...stage}>
           <CalendarBoard still={still} />
         </Station>
-        <Station id={DELIVERY} position={DELIVERY_POS} rotationY={0.2} scale={0.95} glow="#f97316" {...shared}>
+        <Station id={DELIVERY} position={DELIVERY_POS} rotationY={0.2} scale={0.95} glow="#f97316" {...stage}>
           <DeliveryKit still={still} />
         </Station>
-        <Station id={FINANCE} position={FINANCE_POS} rotationY={0} scale={0.86} glow="#fbbf24" {...shared}>
+        <Station id={FINANCE} position={FINANCE_POS} rotationY={0} scale={0.86} glow="#fbbf24" {...stage}>
           <FinanceClock still={still} />
         </Station>
         <SoftReflections />

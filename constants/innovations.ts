@@ -14,7 +14,7 @@ export const INNOVATIONS: Innovation[] = [
   {
     id: 'explorer',
     name: 'City Explorer',
-    title: 'Do Baú ao Horto com a rota na mão',
+    title: 'Da Pedra do Baú ao Horto com a rota na mão',
     body: 'O City Explorer mostra o que visitar, traça o caminho e ainda dá desconto no comércio local. Fazemos mapas assim para qualquer cidade ou empresa.',
     points: [
       'Mapa ao vivo, roteiros prontos e avisos da cidade',
