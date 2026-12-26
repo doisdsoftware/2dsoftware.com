@@ -1,7 +1,9 @@
 import React, { useEffect, useRef } from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { PROJECTS } from '../constants/portfolio';
 import { prefersReducedMotion } from '../utils/motion';
+import { scrollToHash } from '../utils/scrollToHash';
+import { useChapterGesture } from '../utils/useChapterGesture';
 import { useScrollChapters } from '../utils/useScrollChapters';
 import BrowserFrame, { PhoneFrame } from './BrowserFrame';
 import ChapterNav from './ChapterNav';
@@ -19,8 +21,13 @@ function rest(p: number) {
 const Portfolio: React.FC = () => {
   const ref = useRef<HTMLElement | null>(null);
   const stage = useRef<HTMLDivElement | null>(null);
-  const swipe = useRef<{ x: number; y: number } | null>(null);
   const { progress, index, goTo } = useScrollChapters(ref, PROJECTS.length);
+  const gesture = useChapterGesture(ref, index, goTo);
+  const last = index === PROJECTS.length - 1;
+  const advance = () => {
+    if (last) scrollToHash('#sistemas');
+    else goTo(index + 1);
+  };
 
   // O deslocamento lateral vive em --p e só é calculado com a seção na tela.
   useEffect(() => {
@@ -52,17 +59,6 @@ const Portfolio: React.FC = () => {
     };
   }, [progress]);
 
-  const onTouchStart = (e: React.TouchEvent) => {
-    swipe.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  };
-  const onTouchEnd = (e: React.TouchEvent) => {
-    if (!swipe.current) return;
-    const dx = e.changedTouches[0].clientX - swipe.current.x;
-    const dy = e.changedTouches[0].clientY - swipe.current.y;
-    swipe.current = null;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) goTo(index + (dx < 0 ? 1 : -1));
-  };
-
   return (
     <section
       id="portfolio"
@@ -75,8 +71,10 @@ const Portfolio: React.FC = () => {
       <div
         ref={stage}
         className="partners sticky top-0 flex h-[100svh] flex-col overflow-hidden pb-5 pt-[4.75rem] lg:pb-8 lg:pt-24"
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
+        style={{ touchAction: 'pan-y' }}
+        onTouchStart={gesture.onTouchStart}
+        onTouchEnd={gesture.onTouchEnd}
+        onTouchCancel={gesture.onTouchCancel}
       >
         <div className="container mx-auto flex items-center justify-between gap-3 px-4 sm:px-6">
           <h2 className="mb-0 whitespace-nowrap text-[1.45rem] min-[380px]:text-[1.65rem] font-bold text-ink sm:text-4xl md:text-5xl">Nossos parceiros</h2>
@@ -166,7 +164,25 @@ const Portfolio: React.FC = () => {
           })}
         </div>
 
-        <div className="container mx-auto px-4 sm:px-6">
+        <div className="container mx-auto px-4 pt-2 sm:px-6">
+          <button
+            type="button"
+            onClick={advance}
+            className="mx-auto mb-1 flex min-h-[40px] items-center gap-2 rounded-full px-3 text-left"
+          >
+            <span className="scroll-cue flex h-7 w-7 items-center justify-center rounded-full border border-slate-300 bg-white text-ink">
+              <ChevronDown className="h-4 w-4" aria-hidden />
+            </span>
+            <span className="text-[12px] font-semibold leading-tight text-ink">
+              {last ? 'Continue para baixo' : 'Role para baixo'}
+              <span className="block font-medium text-slate-500">
+                {last ? 'Tem mais conteúdo abaixo' : 'Tem mais abaixo · arraste para o lado'}
+              </span>
+            </span>
+          </button>
+          <p className="mb-1 text-center text-[11px] font-semibold tracking-wide text-slate-600 lg:hidden">
+            {PROJECTS[index].name}
+          </p>
           <ChapterNav items={NAV} index={index} onSelect={goTo} />
         </div>
       </div>

@@ -447,6 +447,7 @@ const Rig: React.FC<{
   useEffect(() => {
     const cam = camera as THREE.PerspectiveCamera;
     cam.fov = wide ? 40 : 54;
+    cam.updateProjectionMatrix();
     return () => cam.clearViewOffset();
   }, [camera, wide]);
 
@@ -470,12 +471,20 @@ const Rig: React.FC<{
     near.current = THREE.MathUtils.clamp(1 - Math.abs(s.p - EXPLORER), 0, 1);
 
     const aspect = size.width / size.height;
-    // Celulares baixos: a abertura tem menos espaço embaixo do texto.
+    // Celulares: o texto da abertura ficou mais baixo; a cena ocupa o meio da tela.
     const short = aspect < 1 && size.height < 740;
+    const tight = aspect < 1 && size.height < 620;
+    const mapZoom = aspect < 1 ? THREE.MathUtils.clamp(1 - Math.abs(s.p - EXPLORER), 0, 1) : 0;
     if (aspect < 1) {
       pos.sub(look);
-      pos.multiplyScalar(1 + (1 - aspect) * THREE.MathUtils.lerp(a.narrow, b.narrow, t));
-      if (short) pos.multiplyScalar(1.3 - 0.3 * Math.min(1, s.p));
+      const pull = THREE.MathUtils.lerp(a.narrow, b.narrow, t);
+      // No mapa do celular, a câmera chega perto para o relevo ocupar a tela.
+      const narrowScale = 1 + (1 - aspect) * pull;
+      pos.multiplyScalar(THREE.MathUtils.lerp(narrowScale, 0.96, mapZoom));
+      if (mapZoom < 0.98) {
+        if (tight) pos.multiplyScalar(1.48 - 0.28 * Math.min(1, s.p));
+        else if (short) pos.multiplyScalar(1.3 - 0.3 * Math.min(1, s.p));
+      }
       pos.add(look);
     }
 
@@ -489,7 +498,7 @@ const Rig: React.FC<{
     const c = THREE.MathUtils.smoothstep(s.chase, 0, 1);
     if (c > 0.001) {
       const turn = -0.45 + Math.sin(clock.elapsedTime * 0.09) * 0.35;
-      const far = aspect < 1 ? 1.25 : 1;
+      const far = aspect < 1 ? 1.05 : 1;
       tmp.set(Math.sin(turn) * 2.3 * far, 1.5 * far, Math.cos(turn) * 2.3 * far).add(car);
       // Não deixa a câmera atravessar um morro.
       if (ground.current) tmp.y = Math.max(tmp.y, ground.current(tmp.x, tmp.z) + 0.6);
@@ -505,10 +514,19 @@ const Rig: React.FC<{
       pos.applyAxisAngle(THREE.Object3D.DEFAULT_UP, Math.sin(clock.elapsedTime * 0.13) * 0.07 - s.mx * 0.09);
       pos.y -= s.my * 0.3;
     }
-    // Abre espaço para o texto: à esquerda no computador; no celular, em cima na abertura e embaixo nos capítulos.
+    // Abre espaço para o texto: à esquerda no computador; no celular, a cena fica acima do texto.
     const { width: w, height: h } = size;
-    const shift = THREE.MathUtils.lerp(short ? -0.3 : -0.22, 0.19, THREE.MathUtils.smootherstep(s.p, 0.15, 0.85));
-    (camera as THREE.PerspectiveCamera).setViewOffset(w, h, wide ? -w * 0.18 : 0, wide ? 0 : h * shift, w, h);
+    const introShift = aspect < 1 ? (tight ? 0.28 : short ? 0.2 : 0.16) : -0.22;
+    const chapterShift = THREE.MathUtils.lerp(introShift, 0.18, THREE.MathUtils.smootherstep(s.p, 0.15, 0.85));
+    // Sobe o mapa para o relevo ficar acima do título do capítulo.
+    const shift = THREE.MathUtils.lerp(chapterShift, 0.17, mapZoom);
+    const cam = camera as THREE.PerspectiveCamera;
+    const fov = wide ? 40 : THREE.MathUtils.lerp(54, 48, mapZoom);
+    if (cam.fov !== fov) {
+      cam.fov = fov;
+      cam.updateProjectionMatrix();
+    }
+    cam.setViewOffset(w, h, wide ? -w * 0.18 : 0, wide ? 0 : h * shift, w, h);
     camera.position.copy(pos.add(look));
     camera.lookAt(look);
   });
@@ -568,7 +586,7 @@ const InnovationScene: React.FC<SceneProps & { active: boolean; onReady: () => v
   return (
     <Canvas
       camera={{ position: SHOTS[0].pos, fov: 40, near: 0.1, far: 80 }}
-      dpr={[1, 1.75]}
+      dpr={[1, 2.5]}
       frameloop={active ? 'always' : 'never'}
       gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
       style={{ touchAction: 'pan-y' }}

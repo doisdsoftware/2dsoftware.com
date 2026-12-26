@@ -561,10 +561,12 @@ const Sprites: React.FC<{ positions: THREE.Vector3[]; parentRef: React.RefObject
       return (activeTextures as any).map((t: THREE.Texture, idx: number) => {
         if (!t || !(t as any).image) return t;
         const img: HTMLImageElement = (t as any).image as HTMLImageElement;
-        const size = 256;
+        const size = 512;
         const c = document.createElement('canvas');
         c.width = size; c.height = size;
         const ctx = c.getContext('2d')!;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
         ctx.clearRect(0,0,size,size);
         // circular clip
         ctx.save();
@@ -1060,9 +1062,9 @@ const GlobeApps: React.FC = () => {
     <div ref={wrapperRef} style={{ width: '100%', minHeight: 360, height: `calc(${containerHeight}px + 2cm)`, display: 'flex', justifyContent: 'center', alignItems: 'center', position: 'relative', zIndex: 20, overflow: 'visible', touchAction: 'pan-y', userSelect: 'none' }}>
       <Canvas
         camera={{ position: [0, 0, 8], fov: 50 }}
-        dpr={viewportW < 640 ? [1, 1.25] : [1, 1.75]}
+        dpr={[1, 2.5]}
         frameloop={sceneActive ? 'always' : 'never'}
-        gl={{ alpha: true, antialias: viewportW >= 640, powerPreference: 'high-performance' }}
+        gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
         onCreated={({ gl }) => {
           gl.setClearColor(0x000000, 0);
         }}
@@ -1072,7 +1074,7 @@ const GlobeApps: React.FC = () => {
           zIndex: 5,
           width: '100%',
           height: '100%',
-          transform: `translateY(calc(-${TOP_EXTEND}px + 1.25cm))`,
+          transform: `translateY(${Math.round(-TOP_EXTEND + 47)}px)`,
           touchAction: 'pan-y',
         }}
       >

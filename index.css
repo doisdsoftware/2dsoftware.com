@@ -733,12 +733,24 @@ p { margin-bottom: 1rem; color: var(--ink-muted); }
 
 .hero-shade-intro {
   background:
-    linear-gradient(0deg, rgba(5, 13, 36, 0.92) 0%, rgba(5, 13, 36, 0.5) 12%, transparent 24%),
-    linear-gradient(180deg, rgba(5, 13, 36, 0.86) 0%, rgba(5, 13, 36, 0.6) 40%, transparent 60%);
+    linear-gradient(180deg, rgba(5, 13, 36, 0.5) 0%, transparent 16%),
+    linear-gradient(0deg, rgba(5, 13, 36, 0.94) 0%, rgba(5, 13, 36, 0.7) 26%, transparent 50%);
 }
 
 .hero-shade-chapter {
-  background: linear-gradient(180deg, transparent 38%, rgba(5, 13, 36, 0.88) 66%, #050d24 100%);
+  background: linear-gradient(180deg, transparent 52%, rgba(5, 13, 36, 0.78) 74%, #050d24 100%);
+}
+
+.hero-scroll {
+  color: inherit;
+}
+
+/* Tela baixa: o mapa fica livre e o texto do capítulo encolhe */
+@media (max-height: 620px) and (max-width: 1023px) {
+  .innovation-body,
+  .hero-lead {
+    display: none;
+  }
 }
 
 @media (min-width: 1024px) {

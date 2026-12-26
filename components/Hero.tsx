@@ -1,8 +1,9 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ArrowUpRight, MessageCircle } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronDown, MessageCircle } from 'lucide-react';
 import { INNOVATIONS, type Innovation } from '../constants/innovations';
 import { LEGAL } from '../constants/legal';
-import { handleInternalHashClick } from '../utils/scrollToHash';
+import { handleInternalHashClick, scrollToHash } from '../utils/scrollToHash';
+import { useChapterGesture } from '../utils/useChapterGesture';
 import { useScrollChapters } from '../utils/useScrollChapters';
 import ChapterNav from './ChapterNav';
 import logoPdv from '../logo/Logo app fidelidade.png';
@@ -54,12 +55,18 @@ const chapterState = (i: number, index: number) => (i === index ? 'on' : i < ind
 const Hero: React.FC = () => {
   const ref = useRef<HTMLElement | null>(null);
   const { progress, chapter, index, goTo } = useScrollChapters(ref, COUNT);
+  const gesture = useChapterGesture(ref, index, goTo);
   const [start, setStart] = useState(false);
   const [ready, setReady] = useState(false);
   const [visible, setVisible] = useState(true);
   const webgl = useMemo(hasWebGL, []);
   const onReady = useCallback(() => setReady(true), []);
   const intro = index === 0;
+  const last = index === COUNT - 1;
+  const advance = () => {
+    if (last) scrollToHash('#sobre');
+    else goTo(index + 1);
+  };
 
   // O texto aparece primeiro; a cena 3D entra depois.
   useEffect(() => {
@@ -93,7 +100,13 @@ const Hero: React.FC = () => {
           aria-hidden
         />
       ))}
-      <div className="hero sticky top-0 isolate h-[100svh] overflow-hidden">
+      <div
+        className="hero sticky top-0 isolate h-[100svh] overflow-hidden"
+        style={{ touchAction: 'pan-y' }}
+        onTouchStart={gesture.onTouchStart}
+        onTouchEnd={gesture.onTouchEnd}
+        onTouchCancel={gesture.onTouchCancel}
+      >
         <div
           className="hero-tone pointer-events-none absolute inset-0"
           style={{ backgroundColor: intro ? '#1d4ed8' : BRAND[INNOVATIONS[index - 1].id].tone }}
@@ -111,20 +124,23 @@ const Hero: React.FC = () => {
         <div className="hero-shade hero-shade-intro pointer-events-none absolute inset-0" data-on={intro} aria-hidden />
         <div className="hero-shade hero-shade-chapter pointer-events-none absolute inset-0" data-on={!intro} aria-hidden />
 
-        <div className="container pointer-events-none relative mx-auto h-full px-4 pb-6 pt-24 sm:px-6 lg:pb-0 lg:pt-20">
-          <div className="grid h-full pb-14 lg:pb-16">
+        <div className="container pointer-events-none relative mx-auto h-full px-4 pb-6 pt-[4.6rem] sm:px-6 lg:pb-0 lg:pt-20">
+          <div className="grid h-full pb-[8.25rem] lg:pb-16">
             <div
-              className="innovation-copy max-w-xl self-start lg:max-w-[27rem] xl:max-w-xl [grid-area:1/1] lg:self-center"
+              className="innovation-copy max-w-xl self-end lg:max-w-[27rem] xl:max-w-xl [grid-area:1/1] lg:self-center"
               data-state={chapterState(0, index)}
               aria-hidden={!intro}
             >
-              <h1 className="hero-title mb-4 text-[2.5rem] font-extrabold leading-[1.04] text-white sm:text-6xl lg:mb-5 lg:text-[3.9rem] xl:text-[4.6rem]">
+              <h1 className="hero-title mb-2 text-[1.85rem] font-extrabold leading-[1.04] text-white sm:text-5xl lg:mb-5 lg:text-[3.9rem] xl:text-[4.6rem]">
                 Software de alto impacto
               </h1>
-              <p className="hero-copy mb-3 max-w-[42ch] text-base leading-relaxed text-slate-200 sm:text-lg lg:mb-5">
+              <p className="hero-copy hero-lead mb-3 max-w-[36ch] text-[15px] leading-snug text-slate-200 lg:hidden">
+                Sites, aplicativos, sistemas e mapas para o dia a dia do seu negócio.
+              </p>
+              <p className="hero-copy mb-3 hidden max-w-[42ch] text-base leading-relaxed text-slate-200 sm:text-lg lg:mb-5 lg:block">
                 Interfaces claras, código escalável e produtos que resolvem o dia a dia de negócios reais.
               </p>
-              <p className="hero-copy mb-5 max-w-[42ch] text-[15px] font-semibold leading-relaxed text-white sm:text-lg lg:mb-8">
+              <p className="hero-copy mb-5 hidden max-w-[42ch] text-[15px] font-semibold leading-relaxed text-white sm:text-lg lg:mb-8 lg:block">
                 Criamos qualquer solução digital: sites, aplicativos, lojas online, sistemas de gestão, mapas interativos
                 e agentes de IA.
               </p>
@@ -160,16 +176,16 @@ const Hero: React.FC = () => {
                   data-state={chapterState(i + 1, index)}
                   aria-hidden={!on}
                 >
-                  <h2 className="mb-3 flex items-center gap-3 text-[2.3rem] font-extrabold leading-none text-white sm:gap-4 sm:text-6xl lg:mb-5 lg:text-[4rem] xl:text-[4.6rem]">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white sm:h-16 sm:w-16 sm:rounded-2xl">
+                  <h2 className="mb-1.5 flex items-center gap-2.5 text-[1.55rem] font-extrabold leading-none text-white sm:gap-4 sm:text-5xl lg:mb-5 lg:text-[4rem] xl:text-[4.6rem]">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white sm:h-14 sm:w-14 lg:h-16 lg:w-16 sm:rounded-2xl">
                       <img src={BRAND[item.id].logo} alt="" width={64} height={64} className="h-full w-full object-cover" />
                     </span>
                     <span className="whitespace-nowrap">{item.name}</span>
                   </h2>
-                  <p className="mb-2.5 text-lg font-bold leading-snug text-white sm:text-2xl lg:mb-4 lg:text-[1.65rem]">
+                  <p className="mb-1.5 text-base font-bold leading-snug text-white sm:text-2xl lg:mb-4 lg:text-[1.65rem]">
                     {item.title}
                   </p>
-                  <p className="mb-3 text-sm leading-relaxed text-slate-300 sm:text-base lg:mb-5">{item.body}</p>
+                  <p className="innovation-body mb-2.5 line-clamp-2 text-sm leading-relaxed text-slate-300 sm:line-clamp-none sm:text-base lg:mb-5">{item.body}</p>
                   <ul className="innovation-points mb-4 hidden space-y-2 sm:block lg:mb-7">
                     {item.points.map((point) => (
                       <li key={point} className="flex gap-3 text-sm text-slate-200">
@@ -194,6 +210,24 @@ const Hero: React.FC = () => {
           </div>
 
           <div className="absolute inset-x-4 bottom-3 sm:inset-x-6 lg:bottom-4">
+            <button
+              type="button"
+              onClick={advance}
+              className="hero-scroll pointer-events-auto mx-auto mb-1 flex min-h-[40px] items-center gap-2 rounded-full px-3 text-left"
+            >
+              <span className="scroll-cue flex h-7 w-7 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white">
+                <ChevronDown className="h-4 w-4" aria-hidden />
+              </span>
+              <span className="text-[12px] font-semibold leading-tight text-white">
+                {last ? 'Continue para baixo' : 'Role para baixo'}
+                <span className="block font-medium text-slate-300">
+                  {last ? 'Tem mais conteúdo abaixo' : 'Tem mais abaixo · arraste para o lado'}
+                </span>
+              </span>
+            </button>
+            <p className="mb-1 text-center text-[11px] font-semibold tracking-wide text-white/80 lg:hidden">
+              {intro ? 'Abertura' : INNOVATIONS[index - 1].name}
+            </p>
             <ChapterNav
               items={NAV}
               index={index - 1}
