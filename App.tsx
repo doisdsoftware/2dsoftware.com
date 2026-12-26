@@ -3,13 +3,13 @@ import React, { useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
-import Products from './components/Products';
 import Features from './components/Features';
 import TechSection from './components/TechSection';
 import GlobeSection from './components/GlobeSection';
+import Portfolio from './components/Portfolio';
+import Systems from './components/Systems';
 import SitesSection from './components/SitesSection';
 import Footer from './components/Footer';
-import AnimatedBackground from './components/AnimatedBackground';
 import ConsentGate from './components/ConsentGate';
 
 const App: React.FC = () => {
@@ -46,19 +46,20 @@ const App: React.FC = () => {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  /* Navbar e gates fixos ficam FORA do wrapper com overflow-x-hidden: em vários
+  /* overflow-x-clip (e não hidden) mantém o position: sticky das seções que avançam com o scroll funcionando.
+     Navbar e gates fixos ficam FORA do wrapper: em vários
      navegadores mobile, fixed + overflow no ancestral quebra hit-testing/toques. */
   return (
     <>
-      <AnimatedBackground />
       <ConsentGate />
       <Navbar />
-      <div className="min-h-screen overflow-x-hidden">
+      <div className="min-h-screen overflow-x-clip">
         <main>
           <Hero />
           <About />
           <GlobeSection />
-          <Products />
+          <Portfolio />
+          <Systems />
           <SitesSection />
           <Features />
           <TechSection />

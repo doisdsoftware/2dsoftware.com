@@ -6,54 +6,49 @@ import * as THREE from 'three';
 import { PRODUCTS } from '../constants';
 
 // Import local logos from `logo/` folder
-import imgCardapio from '../logo/App cardapio.png';
-import imgDelivery from '../logo/App delivery.png';
-import imgChat from '../logo/ChatGPT Image 14 de fev. de 2026, 19_14_24.png';
-import imgAgendAI from '../logo/Logo AgendAI.png';
-import imgExplorer from '../logo/logo app city explorer.png';
+import imgDelivery from '../logo/delivery.webp';
+import imgAgendaGuia from '../logo/agendaguia.webp';
+import imgContas from '../logo/contas.webp';
+import imgExplorer from '../logo/city-explorer.webp';
 import imgFidelidade from '../logo/Logo app fidelidade.png';
 
 const IMAGE_MAP: Record<string, string> = {
-  cardapio: imgCardapio,
   delivery: imgDelivery,
   explorer: imgExplorer,
-  agendai: imgAgendAI,
+  agendaguia: imgAgendaGuia,
+  contas: imgContas,
   fidelidade: imgFidelidade,
 };
 
 // Earth textures imported as ES modules (Vite resolves to hashed URLs)
-import earthDayImg from '../textures/earth-day.jpg';
+import earthDayImg from '../textures/earth-day.webp';
+import earthDaySmallImg from '../textures/earth-day-m.webp';
 import earthNormalImg from '../textures/earth-normal.jpg';
 import earthCloudsImg from '../textures/earth-clouds.png';
-import earthLightsImg from '../textures/earth-lights.png';
 
-// Fresnel atmosphere shader – glows brighter at the planet's rim
+// Atmosfera: mais clara na borda do planeta
 const ATMO_VERT = `
   varying vec3 vNormal;
-  varying vec3 vViewDir;
+  varying vec3 vView;
   void main() {
-    vec4 worldPos = modelMatrix * vec4(position, 1.0);
-    vViewDir = normalize(cameraPosition - worldPos.xyz);
+    vec4 p = modelViewMatrix * vec4(position, 1.0);
     vNormal = normalize(normalMatrix * normal);
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    vView = normalize(-p.xyz);
+    gl_Position = projectionMatrix * p;
   }
 `;
 const ATMO_FRAG = `
-  uniform float uTime;
-  uniform vec3 uColor;
   varying vec3 vNormal;
-  varying vec3 vViewDir;
+  varying vec3 vView;
   void main() {
-    float fresnel = 1.0 - dot(vNormal, vViewDir);
-    fresnel = pow(fresnel, 3.5);
-    float pulse = 0.92 + 0.08 * sin(uTime * 1.2);
-    float alpha = fresnel * pulse * 0.85;
-    gl_FragColor = vec4(uColor, alpha);
+    float rim = pow(1.0 - max(dot(normalize(vNormal), normalize(vView)), 0.0), 3.0);
+    gl_FragColor = vec4(0.72, 0.9, 1.0, rim * 0.85);
   }
 `;
 
 // Globe sizing defaults and visual bleed configuration
 const GLOBE_RADIUS_DEFAULT = 2.4; // default globe radius
+const GLOBE_START: [number, number, number] = [-0.24, -0.72, 0];
 const TOP_EXTEND_DEFAULT = 48;
 const BOTTOM_EXTEND_DEFAULT = 28;
 
@@ -285,23 +280,37 @@ const EarthScene: React.FC<{
   radius: number;
   dragRef: React.MutableRefObject<any>;
 }> = ({ radius, dragRef }) => {
-  const [dayMap, normalMap, cloudMap, lightsMap] = useLoader(THREE.TextureLoader, [
-    earthDayImg,
+  const { gl, size } = useThree();
+  const [dayMap, normalMap, cloudMap] = useLoader(THREE.TextureLoader, [
+    size.width < 640 ? earthDaySmallImg : earthDayImg,
     earthNormalImg,
     earthCloudsImg,
-    earthLightsImg,
   ]);
 
   useEffect(() => {
-    [dayMap, normalMap, cloudMap, lightsMap].forEach((tex) => {
+    [dayMap, normalMap, cloudMap].forEach((tex) => {
       if (!tex) return;
-      try { (tex as any).colorSpace = (THREE as any).SRGBColorSpace; } catch {}
+      // O mapa de relevo não é cor: só os outros usam sRGB.
+      if (tex !== normalMap) (tex as any).colorSpace = THREE.SRGBColorSpace;
       tex.generateMipmaps = true;
       tex.minFilter = THREE.LinearMipmapLinearFilter;
       tex.magFilter = THREE.LinearFilter;
+      tex.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
       tex.needsUpdate = true;
     });
-  }, [dayMap, normalMap, cloudMap, lightsMap]);
+  }, [dayMap, normalMap, cloudMap, gl]);
+
+  const atmosphere = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: ATMO_VERT,
+        fragmentShader: ATMO_FRAG,
+        transparent: true,
+        depthWrite: false,
+      }),
+    []
+  );
+  useEffect(() => () => atmosphere.dispose(), [atmosphere]);
 
   // Cloud layer independent rotation
   const cloudRef = useRef<THREE.Mesh>(null);
@@ -328,26 +337,26 @@ const EarthScene: React.FC<{
           dragRef.current.down = false;
         }}
       >
-        <sphereGeometry args={[radius, 48, 48]} />
+        <sphereGeometry args={[radius, 96, 64]} />
         <meshStandardMaterial
           map={dayMap}
           normalMap={normalMap}
-          normalScale={new THREE.Vector2(2, 2)}
-          metalness={0.05}
-          roughness={0.55}
-          emissiveMap={lightsMap}
-          emissive="#ffcc66"
-          emissiveIntensity={1.5}
+          normalScale={new THREE.Vector2(0.9, 0.9)}
+          metalness={0}
+          roughness={0.72}
         />
       </mesh>
 
       {/* Cloud layer */}
       <mesh ref={cloudRef as any}>
-        <sphereGeometry args={[radius * 1.008, 48, 48]} />
-        <meshStandardMaterial map={cloudMap} transparent opacity={0.3} depthWrite={false} />
+        <sphereGeometry args={[radius * 1.008, 96, 64]} />
+        <meshStandardMaterial map={cloudMap} transparent opacity={0.5} depthWrite={false} />
       </mesh>
 
-      
+      {/* Borda clara da atmosfera */}
+      <mesh material={atmosphere} raycast={() => null}>
+        <sphereGeometry args={[radius * 1.012, 96, 64]} />
+      </mesh>
     </>
   );
 };
@@ -563,29 +572,30 @@ const Sprites: React.FC<{ positions: THREE.Vector3[]; parentRef: React.RefObject
         ctx.arc(size/2, size/2, size/2 - 2, 0, Math.PI*2);
         ctx.closePath();
         ctx.clip();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
         // draw image covering the canvas (cover)
         const iw = img.width || size;
         const ih = img.height || size;
         const scale = Math.max(size / iw, size / ih);
         // determine adjustments by product id to avoid URL/index mismatches
         const productId = PRODUCTS[idx] && (PRODUCTS[idx] as any).id ? (PRODUCTS[idx] as any).id : null;
-        const isCardapio = productId === 'cardapio';
         const isDelivery = productId === 'delivery';
-        // Zoom extra no cardápio de mesa e no delivery (maior adjScale = imagem maior no círculo)
-        const adjScale = isCardapio ? scale * 1.18 : isDelivery ? scale * 1.08 : scale;
+        // Zoom extra no delivery (maior adjScale = imagem maior no círculo)
+        const adjScale = isDelivery ? scale * 1.08 : scale;
         const dw = iw * adjScale;
         const dh = ih * adjScale;
         // small vertical adjustments to better frame contents
         const dx = (size - dw) / 2;
-        const dy = (size - dh) / 2 + (isCardapio ? -size * 0.03 : isDelivery ? -size * 0.03 : 0);
+        const dy = (size - dh) / 2 + (isDelivery ? -size * 0.03 : 0);
         try { ctx.drawImage(img, 0, 0, iw, ih, dx, dy, dw, dh); } catch(e) { /* ignore draw errors */ }
         ctx.restore();
         // draw circular border (dark bubble outline)
         ctx.beginPath();
         ctx.arc(size/2, size/2, size/2 - 6, 0, Math.PI*2);
         ctx.closePath();
-        ctx.lineWidth = Math.max(2, Math.floor(size * 0.02));
-        ctx.strokeStyle = 'rgba(12,12,14,0.95)';
+        ctx.lineWidth = Math.max(2, Math.floor(size * 0.04));
+        ctx.strokeStyle = 'rgba(255,255,255,0.98)';
         ctx.stroke();
         const newTex = new THREE.CanvasTexture(c);
         newTex.generateMipmaps = true;
@@ -879,7 +889,6 @@ const GlobeApps: React.FC = () => {
       if ((dragRef.current && dragRef.current.down)) return;
       if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       g.rotation.y += 0.12 * delta;
-      g.rotation.x += 0.01 * delta;
     });
     return null;
   };
@@ -1037,48 +1046,9 @@ const GlobeApps: React.FC = () => {
     };
   }, []);
 
-  /** Muitas paradas próximas evitam faixas / “linhas” entre cores no degradê. */
+  /** Céu de dia: claro nas bordas para se unir às seções vizinhas. */
   const sectionGradient =
-    'linear-gradient(180deg,' +
-    [
-      '#f8fafc 0%',
-      '#e8f0fa 3%',
-      '#d4e4f6 6%',
-      '#bdd6f2 9%',
-      '#a4c8ee 12%',
-      '#8bbae8 15%',
-      '#74ace2 18%',
-      '#5e9edc 21%',
-      '#4a90d6 24%',
-      '#3882ce 27%',
-      '#2874c6 30%',
-      '#1e68bc 33%',
-      '#165cb2 36%',
-      '#1050a6 39%',
-      '#0c469c 42%',
-      '#0a3e92 45%',
-      '#083888 48%',
-      '#07327e 51%',
-      '#062e76 54%',
-      '#052a6e 57%',
-      '#042868 60%',
-      '#042868 63%',
-      '#052a6e 66%',
-      '#062e76 69%',
-      '#07327e 72%',
-      '#083888 75%',
-      '#0a3e92 78%',
-      '#0e4a9e 81%',
-      '#1458aa 84%',
-      '#1e68bc 87%',
-      '#2e7cc8 90%',
-      '#4a90d6 92%',
-      '#74ace2 94%',
-      '#a4c8ee 96%',
-      '#d4e4f6 98%',
-      '#ffffff 100%',
-    ].join(', ') +
-    ')';
+    'linear-gradient(180deg, #f8fafc 0%, #dcecfb 12%, #a9d3f7 32%, #7cbcf2 54%, #a5d2f7 76%, #e3f0fc 92%, #EEF2F7 100%)';
 
   return (
     <section
@@ -1107,15 +1077,14 @@ const GlobeApps: React.FC = () => {
         }}
       >
         <SetCameraRef />
-        <hemisphereLight skyColor={0xaaccee} groundColor={0x223344} intensity={0.5} />
-        <ambientLight intensity={0.35} />
-        <directionalLight position={[5, 3, 8]} intensity={1.6} color="#fff5e6" />
-        <directionalLight position={[-4, -2, -6]} intensity={0.15} color="#334466" />
-        <pointLight position={[-10, -10, -10]} intensity={0.2} color="#182848" />
+        <hemisphereLight args={['#ffffff', '#9cc7f0', 2.1]} />
+        <ambientLight intensity={0.9} />
+        <directionalLight position={[4, 4, 8]} intensity={2.6} color="#fffaf0" />
 
         <AutoRotate />
 
-        <group ref={groupRef}>
+        {/* Começa com o Brasil de frente. */}
+        <group ref={groupRef} rotation={GLOBE_START}>
           {/* connections particles (moved inside group so they rotate with the globe) */}
           <Connections positions={positions} radius={globeRadius} />
 
@@ -1136,7 +1105,7 @@ const GlobeApps: React.FC = () => {
 
       {/* title: desktop uses original dark heading; mobile shows single-line variation */}
       {viewportW < 640 ? (
-        <h2 className="font-bold text-center text-slate-900" style={{ position: 'absolute', top: '12px', left: '50%', transform: 'translateX(-50%)', textShadow: '0 4px 12px rgba(0,0,0,0.45)', zIndex: 80, pointerEvents: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '90%', fontSize: '20px', lineHeight: '1' }}>
+        <h2 className="font-bold text-center text-slate-900" style={{ position: 'absolute', top: '12px', left: '50%', transform: 'translateX(-50%)', textShadow: '0 2px 10px rgba(255,255,255,0.7)', zIndex: 80, pointerEvents: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '90%', fontSize: '20px', lineHeight: '1' }}>
           Gire o globo e veja nossos apps
         </h2>
       ) : (

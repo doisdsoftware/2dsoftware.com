@@ -462,43 +462,8 @@ input, textarea, select {
   }
 }
 
-.products-offset {
-  margin-top: 1.25rem;
-}
-@media (min-width: 640px) {
-  .products-offset {
-    margin-top: 2rem;
-  }
-}
-@media (min-width: 1024px) {
-  .products-offset {
-    margin-top: 2.5cm;
-  }
-}
-
-/* Products interactive stage */
-.product-tilt {
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-.scrollbar-none {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.scrollbar-none::-webkit-scrollbar {
-  display: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .product-tilt {
-    transform: none !important;
-  }
-}
-
 #sobre,
 #ecossistema,
-#produtos,
 #sites,
 #vantagens,
 #tecnologia {
@@ -507,7 +472,6 @@ input, textarea, select {
 @media (min-width: 640px) {
   #sobre,
   #ecossistema,
-  #produtos,
   #sites,
   #vantagens,
   #tecnologia {
@@ -626,4 +590,167 @@ p { margin-bottom: 1rem; color: var(--ink-muted); }
   height: 2px;
   border-radius: 999px;
   background: linear-gradient(90deg, var(--blue), var(--sky));
+}
+
+/* Textos dos capítulos da abertura */
+.innovation-copy {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(28px);
+  transition: opacity 240ms ease, transform 420ms var(--ease-out), visibility 0s 240ms;
+}
+
+.innovation-copy[data-state='before'] {
+  transform: translateY(-28px);
+}
+
+.innovation-copy[data-state='on'] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 380ms ease 140ms, transform 520ms var(--ease-out) 140ms, visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .innovation-copy,
+  .innovation-copy[data-state] {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Parceiros: --p é a posição do scroll e --i a do parceiro */
+.partner {
+  --d: calc(var(--i) - var(--p, 0));
+  transform: translate3d(calc(var(--d) * 100vw), 0, 0);
+  will-change: transform;
+}
+
+.partner-frame {
+  transform: perspective(1400px) rotateY(calc(var(--d) * -32deg));
+}
+
+.partner-phone {
+  transform: translateX(calc(var(--d) * 90%));
+}
+
+.partner-text {
+  transform: translateX(calc(var(--d) * 10%));
+}
+
+/* Telas baixas: a lista sai para o resto caber */
+@media (max-height: 760px) {
+  .partner-points {
+    display: none !important;
+  }
+}
+
+@media (max-height: 700px) and (max-width: 1023px) {
+  .partner-summary {
+    display: none;
+  }
+}
+
+/* Celular baixo: texto da abertura mais compacto */
+@media (max-height: 740px) and (max-width: 639px) {
+  .hero-title {
+    font-size: 2rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .hero-copy {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin-bottom: 0.7rem;
+  }
+}
+
+/* Celular deitado */
+@media (max-height: 500px) {
+  .innovation-points {
+    display: none !important;
+  }
+
+  .innovation-copy h1,
+  .innovation-copy h2 {
+    max-width: 22rem;
+    font-size: 1.5rem;
+    line-height: 1.12;
+    margin-bottom: 0.4rem;
+  }
+
+  .innovation-copy p {
+    max-width: 22rem;
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .partner > div {
+    grid-template-columns: 1fr 1.3fr;
+  }
+
+  .partner-frame {
+    max-width: 17rem;
+  }
+}
+
+/* Abertura: fundo escuro com a cor de cada sistema */
+.hero {
+  background: linear-gradient(180deg, #071130 0%, #0a1a40 55%, #050d24 100%);
+}
+
+.hero-tone {
+  opacity: 0.62;
+  transition: background-color 900ms ease;
+  -webkit-mask-image: radial-gradient(62% 70% at 70% 46%, #000 0%, transparent 100%);
+  mask-image: radial-gradient(62% 70% at 70% 46%, #000 0%, transparent 100%);
+}
+
+@media (max-width: 1023px) {
+  .hero-tone {
+    -webkit-mask-image: radial-gradient(110% 46% at 50% 40%, #000 0%, transparent 100%);
+    mask-image: radial-gradient(110% 46% at 50% 40%, #000 0%, transparent 100%);
+  }
+}
+
+.hero-scene {
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+.hero-scene[data-ready='true'] {
+  opacity: 1;
+}
+
+.hero-shade {
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.hero-shade[data-on='true'] {
+  opacity: 1;
+}
+
+.hero-shade-intro {
+  background:
+    linear-gradient(0deg, rgba(5, 13, 36, 0.92) 0%, rgba(5, 13, 36, 0.5) 12%, transparent 24%),
+    linear-gradient(180deg, rgba(5, 13, 36, 0.86) 0%, rgba(5, 13, 36, 0.6) 40%, transparent 60%);
+}
+
+.hero-shade-chapter {
+  background: linear-gradient(180deg, transparent 38%, rgba(5, 13, 36, 0.88) 66%, #050d24 100%);
+}
+
+@media (min-width: 1024px) {
+  .hero-shade-intro,
+  .hero-shade-chapter {
+    background:
+      linear-gradient(0deg, rgba(5, 13, 36, 0.94) 0%, rgba(5, 13, 36, 0.7) 12%, transparent 26%),
+      linear-gradient(90deg, rgba(5, 13, 36, 0.92) 0%, rgba(5, 13, 36, 0.6) 34%, transparent 56%);
+  }
+}
+
+.nav-link.nav-link-dark,
+.nav-link.nav-link-dark:hover {
+  color: #fff;
 }

@@ -20,6 +20,7 @@ module.exports = {
           DEFAULT: '#F8FAFC',
           deep: '#EEF2F7',
         },
+        paper: '#FFFFFF',
         line: '#E2E8F0',
         brand: {
           DEFAULT: '#2563EB',

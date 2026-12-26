@@ -26,7 +26,8 @@ export function scrollToHash(hash: string): boolean {
   if (!id) return false;
   const el = document.getElementById(id);
   if (!el) return false;
-  const y = el.getBoundingClientRect().top + window.scrollY - getNavScrollOffset();
+  // Seções com palco fixo ocupam a tela inteira, por baixo da barra.
+  const y = el.getBoundingClientRect().top + window.scrollY - (el.hasAttribute('data-stage') ? 0 : getNavScrollOffset());
   window.scrollTo({ top: Math.max(0, y), behavior: scrollBehavior() });
   return true;
 }

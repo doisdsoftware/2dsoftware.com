@@ -1,9 +1,10 @@
 
 import React from 'react';
-import imgCardapio from './logo/App cardapio.png';
 import imgFidelidade from './logo/Logo app fidelidade.png';
 import { 
-  Smartphone, 
+  Smartphone,
+  CalendarCheck,
+  WalletCards,
   Map as MapIcon, 
   Receipt, 
   Code2, 
@@ -18,7 +19,8 @@ import { NavItem, Product, Feature } from './types';
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Sobre', href: '#sobre' },
   { label: 'Globo', href: '#ecossistema' },
-  { label: 'Produtos', href: '#produtos' },
+  { label: 'Parceiros', href: '#portfolio' },
+  { label: 'Sistemas', href: '#sistemas' },
   { label: 'Sites', href: '#sites' },
   { label: 'Vantagens', href: '#vantagens' },
 ];
@@ -29,16 +31,16 @@ export const PRODUCTS: Product[] = [
   {
     id: 'fidelidade',
     title: 'PDV',
-    description: 'Ponto de venda online para registrar vendas, controlar caixa, emitir notas fiscais e acompanhar o fluxo do estabelecimento em tempo real.',
+    description: 'Ponto de venda completo para o seu comércio vender, emitir nota e atender online. Mensal, sem instalação e sem custo de implementação.',
     icon: <Receipt className="w-8 h-8" />,
     href: 'https://pdvonline.2dsoftware.com.br/login',
     image: imgFidelidade,
     features: [
-      'Vendas e fechamento de caixa',
-      'Emissão de notas fiscais',
-      'Controle de produtos e estoque',
-      'Relatórios e histórico de movimentação',
-      'Acesso web de qualquer dispositivo'
+      'NFC-e e NF-e',
+      'Loja online e cardápio por QR',
+      'Programa de fidelidade',
+      'Agente de IA no WhatsApp, com integração da Meta',
+      'Suporte online 24 horas'
     ]
   },
   {
@@ -57,41 +59,42 @@ export const PRODUCTS: Product[] = [
   {
     id: 'explorer',
     title: 'City Explorer',
-    description: 'Guia interativo com pontos de interesse, rotas e recomendações locais para turistas.',
+    description: 'Guia digital de Campos do Jordão com mapa, roteiros, pontos turísticos e cupons do comércio local.',
     icon: <MapIcon className="w-8 h-8" />,
-    href: 'https://cityexplorer.2dsoftware.com.br/',
+    href: 'https://www.cityexplorer.site/',
     features: [
-      'Mapas com filtros inteligentes',
-      'Sugestões personalizadas',
-      'Integração com parceiros locais',
-      'Experiência mobile-first'
+      'Mapa ao vivo com pontos turísticos e comércio',
+      'Roteiros prontos e rota até cada lugar',
+      'Vouchers de desconto dos parceiros',
+      'Guias escritos pela nossa equipe',
+      'Instala no celular como aplicativo'
     ]
   },
   {
-    id: 'agendai',
-    title: 'App AgendAI',
-    description: 'Agenda inteligente para gerenciamento de compromissos com assistente automatizado.',
-    icon: <Smartphone className="w-8 h-8" />,
-    href: 'https://agendai.2dsoftware.com.br/',
+    id: 'agendaguia',
+    title: 'AgendaGuia',
+    description: 'Um agente de IA conversa com o cliente pelo WhatsApp, com integração oficial da Meta, e reserva tudo na agenda 24 horas por dia.',
+    icon: <CalendarCheck className="w-8 h-8" />,
+    href: 'https://agendaguia-production.up.railway.app/',
     features: [
-      'Agendamento automatizado',
-      'Lembretes por push',
-      'Sincronização com calendários',
-      'Relatórios e histórico de atendimentos'
+      'Integração oficial da Meta com o WhatsApp',
+      'Informações, catálogos e dúvidas na conversa',
+      'Reservas na agenda 24 horas por dia',
+      'Relatórios e gráficos para a empresa'
     ]
   },
   {
-    id: 'cardapio',
-    title: 'App Cardápio',
-    description: 'Cardápio digital interativo para restaurantes com pedidos via QR Code e gestão de mesas.',
-    icon: <Smartphone className="w-8 h-8" />,
-    href: 'https://cardapiomesa.2dsoftware.com.br/',
-    image: imgCardapio,
+    id: 'contas',
+    title: 'Contas',
+    description: 'Gestão financeira e ponto do trabalho no mesmo aplicativo: o que entra, o que sai, o que sobra e quantas horas você fez.',
+    icon: <WalletCards className="w-8 h-8" />,
+    href: 'https://contas-ivory.vercel.app/',
     features: [
-      'Cardápio com imagens e descrições',
-      'Pedidos diretos para cozinha',
-      'Gerenciamento de mesas',
-      'Integração com PDV'
+      'Lançamentos no calendário, dia por dia',
+      'Previsão de quanto sobra no fim do mês',
+      'Cartões, faturas, parcelas e contas recorrentes',
+      'Ponto do trabalho com hora extra e saldo de horas',
+      'Instala no celular como aplicativo'
     ]
   }
 ];

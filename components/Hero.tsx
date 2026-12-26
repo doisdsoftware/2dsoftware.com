@@ -1,220 +1,212 @@
-import React, { useState, useEffect } from 'react';
-import { ChevronDown, ChevronRight, MessageSquare, Sparkles } from 'lucide-react';
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, ArrowUpRight, MessageCircle } from 'lucide-react';
+import { INNOVATIONS, type Innovation } from '../constants/innovations';
+import { LEGAL } from '../constants/legal';
 import { handleInternalHashClick } from '../utils/scrollToHash';
-import { selectProduct } from '../utils/productNav';
-import { prefersReducedMotion } from '../utils/motion';
+import { useScrollChapters } from '../utils/useScrollChapters';
+import ChapterNav from './ChapterNav';
+import logoPdv from '../logo/Logo app fidelidade.png';
+import logoAgenda from '../logo/agendaguia.webp';
+import logoDelivery from '../logo/delivery.webp';
+import logoContas from '../logo/contas.webp';
+import logoExplorer from '../logo/city-explorer.webp';
 
-const TerminalAnimation: React.FC = () => {
-  const lines = [
-    'npm run dev',
-    'vite v6.4.1 ready in 300ms',
-    "import App from './App';",
-    "fetch('/api/sites').then(res => res.json()).then(console.log)",
-    'GET /api/products 200 OK',
-    'db.connect()',
-    'serviceWorker.register()',
-    "analytics.track('page_view', { path: '/' })",
-    'git add . && git commit -m "feat: deploy"',
-    'build: success',
-    'deploy: success',
-  ];
+const InnovationScene = React.lazy(() => import('./InnovationScene'));
 
-  const maxVisible = 4;
-  const [reduce, setReduce] = useState(prefersReducedMotion);
-  const [history, setHistory] = useState<string[]>(() =>
-    prefersReducedMotion() ? lines.slice(0, maxVisible) : []
-  );
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [charIndex, setCharIndex] = useState(0);
-  const [display, setDisplay] = useState('');
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => {
-      setReduce(mq.matches);
-      if (mq.matches) setHistory(lines.slice(0, maxVisible));
-    };
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
-
-  useEffect(() => {
-    if (reduce) return;
-    let timeout: number;
-    const current = lines[currentIndex];
-
-    if (charIndex < current.length) {
-      timeout = window.setTimeout(() => {
-        const next = charIndex + 1;
-        setCharIndex(next);
-        setDisplay(current.slice(0, next));
-      }, 36);
-    } else {
-      timeout = window.setTimeout(() => {
-        setHistory((h) => {
-          const next = [...h, current];
-          if (next.length > maxVisible) next.shift();
-          return next;
-        });
-        setCurrentIndex((i) => (i + 1) % lines.length);
-        setCharIndex(0);
-        setDisplay('');
-      }, 650 + Math.random() * 350);
-    }
-
-    return () => window.clearTimeout(timeout);
-  }, [charIndex, currentIndex, reduce]);
-
-  if (reduce) {
-    return (
-      <>
-        {history.map((l, i) => (
-          <div key={i} className="text-emerald-300">
-            {l}
-          </div>
-        ))}
-      </>
-    );
+function hasWebGL(): boolean {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch {
+    return false;
   }
+}
 
-  return (
-    <>
-      {history.map((l, i) => (
-        <div key={i} className="text-emerald-300">
-          {l}
-        </div>
-      ))}
-      <div className="text-emerald-300">
-        {display}
-        <span className="terminal-caret ml-0.5 align-[-0.05em] h-[1em]" aria-hidden />
-      </div>
-    </>
-  );
+/** Se a cena 3D falhar, os textos continuam visíveis. */
+class SceneBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
+  declare props: { children: React.ReactNode };
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+/** A abertura mais um capítulo para cada sistema. */
+const COUNT = INNOVATIONS.length + 1;
+/** Scroll de cada capítulo, em % da altura da tela. */
+const CHAPTER = 80;
+const NAV = INNOVATIONS.map(({ id, name }) => ({ id, label: name }));
+
+/** Logo e cor do fundo de cada sistema. */
+const BRAND: Record<Innovation['id'], { logo: string; tone: string }> = {
+  pdv: { logo: logoPdv, tone: '#1d4ed8' },
+  agendaguia: { logo: logoAgenda, tone: '#047857' },
+  delivery: { logo: logoDelivery, tone: '#c2410c' },
+  contas: { logo: logoContas, tone: '#a16207' },
+  explorer: { logo: logoExplorer, tone: '#0369a1' },
 };
 
-const chips = [
-  { id: 'fidelidade', label: 'PDV online' },
-  { id: 'delivery', label: 'Delivery' },
-  { id: 'explorer', label: 'City Explorer' },
-  { id: 'agendai', label: 'AgendAI' },
-  { id: 'cardapio', label: 'Cardápio' },
-];
+const chapterState = (i: number, index: number) => (i === index ? 'on' : i < index ? 'before' : 'after');
 
 const Hero: React.FC = () => {
+  const ref = useRef<HTMLElement | null>(null);
+  const { progress, chapter, index, goTo } = useScrollChapters(ref, COUNT);
+  const [start, setStart] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const webgl = useMemo(hasWebGL, []);
+  const onReady = useCallback(() => setReady(true), []);
+  const intro = index === 0;
+
+  // O texto aparece primeiro; a cena 3D entra depois.
+  useEffect(() => {
+    const id = window.setTimeout(() => setStart(true), 250);
+    const el = ref.current;
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting));
+    if (el) io.observe(el);
+    return () => {
+      window.clearTimeout(id);
+      io.disconnect();
+    };
+  }, []);
+
   return (
-    <section className="relative min-h-[100svh] min-h-[100dvh] flex items-center pt-[calc(4.75rem+env(safe-area-inset-top,0px))] pb-14 sm:pb-20 md:pb-24 px-4 sm:px-6 overflow-hidden">
-      <div className="absolute inset-0 -z-10 pointer-events-none" aria-hidden>
-        <div className="absolute inset-0 bg-gradient-to-br from-brand-faint/90 via-mist to-sky-faint/60" />
-        <div className="orb-drift absolute -top-24 -right-16 w-[min(28rem,90vw)] h-[min(28rem,90vw)] rounded-full bg-brand/25 blur-[90px]" />
-        <div className="orb-drift-slow absolute top-[38%] -left-24 w-[min(22rem,80vw)] h-[min(22rem,80vw)] rounded-full bg-sky/25 blur-[80px]" />
-        <div className="absolute bottom-0 left-0 right-0 h-28 sm:h-36 bg-gradient-to-t from-mist to-transparent" />
-      </div>
-
-      <div className="container mx-auto grid gap-10 sm:gap-12 lg:gap-16 items-center relative z-10 lg:grid-cols-[1.05fr_0.95fr]">
-        <div className="max-w-xl mx-auto lg:mx-0 text-center lg:text-left">
-          <p className="hero-kicker section-kicker mb-3 sm:mb-4 justify-center lg:justify-start">
-            2D Software · Campos do Jordão
-          </p>
-
-          <h1 className="hero-title text-[1.85rem] leading-[1.08] sm:text-5xl md:text-6xl lg:text-[4.15rem] font-extrabold mb-3 sm:mb-6">
-            Software{' '}
-            <span className="text-gradient">de alto impacto</span>
-          </h1>
-
-          <p className="hero-copy text-[0.9rem] sm:text-lg md:text-xl text-ink-muted mb-5 sm:mb-9 leading-relaxed max-w-[38ch] sm:max-w-[42ch] mx-auto lg:mx-0 font-medium">
-            Interfaces claras, código escalável e produtos que resolvem o dia a dia de negócios reais.
-          </p>
-
-          <div className="hero-cta flex flex-col sm:flex-row gap-2.5 sm:gap-4 mb-5 sm:mb-8 justify-center lg:justify-start w-full sm:w-auto">
-            <a
-              href="https://wa.me/5512991676955"
-              className="pressable btn-accent cta-glow shimmer-bar flex items-center justify-center space-x-3 px-5 py-3 sm:px-8 sm:py-4 rounded-2xl font-bold text-[0.92rem] sm:text-base min-h-[46px] sm:min-h-[48px] w-full sm:w-auto"
-            >
-              <MessageSquare className="w-5 h-5 shrink-0" />
-              <span>Falar no WhatsApp</span>
-            </a>
-            <a
-              href="#produtos"
-              onClick={(e) => handleInternalHashClick(e, '#produtos')}
-              className="pressable btn-ghost group flex items-center justify-center space-x-2 px-5 py-3 sm:px-8 sm:py-4 rounded-2xl font-bold min-h-[46px] sm:min-h-[48px] w-full sm:w-auto"
-            >
-              <span>Nossas soluções</span>
-              <ChevronRight className="cta-arrow w-5 h-5 text-brand" />
-            </a>
-          </div>
-
-          <div className="hero-chips flex flex-wrap gap-2 justify-center lg:justify-start">
-            {chips.map((chip) => (
-              <a
-                key={chip.id}
-                href="#produtos"
-                onClick={(e) => {
-                  selectProduct(chip.id);
-                  handleInternalHashClick(e, '#produtos');
-                }}
-                className="pressable chip-float rounded-full border border-brand/25 bg-white/85 px-3 py-2 text-[11px] sm:text-xs font-semibold text-ink-soft shadow-sm min-h-[36px] inline-flex items-center hover:border-brand/45 hover:text-brand"
-              >
-                {chip.label}
-              </a>
-            ))}
-          </div>
+    <section
+      id="inicio"
+      ref={ref}
+      aria-label="Apresentação"
+      data-stage
+      className="relative"
+      style={{ height: `${100 + (COUNT - 1) * CHAPTER}svh`, padding: 0 }}
+    >
+      {/* Âncoras dos capítulos: `#destaque-pdv` leva direto ao PDV. */}
+      {INNOVATIONS.map((item, i) => (
+        <span
+          key={item.id}
+          id={`destaque-${item.id}`}
+          data-stage
+          className="pointer-events-none absolute"
+          style={{ top: `${(i + 1) * CHAPTER}svh` }}
+          aria-hidden
+        />
+      ))}
+      <div className="hero sticky top-0 isolate h-[100svh] overflow-hidden">
+        <div
+          className="hero-tone pointer-events-none absolute inset-0"
+          style={{ backgroundColor: intro ? '#1d4ed8' : BRAND[INNOVATIONS[index - 1].id].tone }}
+          aria-hidden
+        />
+        <div className="hero-scene absolute inset-0" data-ready={ready} aria-hidden>
+          {start && webgl && (
+            <SceneBoundary>
+              <Suspense fallback={null}>
+                <InnovationScene progress={progress} chapter={chapter} active={visible} onReady={onReady} />
+              </Suspense>
+            </SceneBoundary>
+          )}
         </div>
+        <div className="hero-shade hero-shade-intro pointer-events-none absolute inset-0" data-on={intro} aria-hidden />
+        <div className="hero-shade hero-shade-chapter pointer-events-none absolute inset-0" data-on={!intro} aria-hidden />
 
-        <div className="hero-panel relative flex flex-col items-center justify-center w-full">
-          <p className="lg:hidden text-sm font-bold text-ink-muted text-center mb-3 tracking-wide">
-            Evoluindo e modernizando sempre
-          </p>
-
-          <div className="relative z-10 w-full max-w-[22rem] sm:max-w-md lg:max-w-lg mx-auto">
+        <div className="container pointer-events-none relative mx-auto h-full px-4 pb-6 pt-24 sm:px-6 lg:pb-0 lg:pt-20">
+          <div className="grid h-full pb-14 lg:pb-16">
             <div
-              className="float-y absolute -left-2 sm:-left-6 -top-3 z-20 hidden sm:flex items-center gap-2 rounded-full border border-white/70 bg-white/95 px-3 py-1.5 text-xs font-bold text-brand shadow-panel"
-              aria-hidden
+              className="innovation-copy max-w-xl self-start lg:max-w-[27rem] xl:max-w-xl [grid-area:1/1] lg:self-center"
+              data-state={chapterState(0, index)}
+              aria-hidden={!intro}
             >
-              <span className="h-2 w-2 rounded-full bg-emerald animate-pulse" />
-              Online
-            </div>
-            <div
-              className="float-y-delayed absolute -right-1 sm:-right-5 bottom-8 z-20 hidden sm:flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand text-white px-3 py-1.5 text-xs font-bold shadow-glow"
-              aria-hidden
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              Deploy OK
-            </div>
-
-            <div className="absolute -inset-3 rounded-[28px] bg-gradient-to-tr from-brand/30 via-sky/20 to-emerald/25 blur-xl opacity-90" aria-hidden />
-            <div className="relative glass rounded-2xl sm:rounded-[28px] p-1.5 sm:p-3 border border-white/70 shadow-lift">
-              <div className="rounded-xl sm:rounded-2xl w-full bg-gradient-to-br from-slate-800 to-slate-950 flex items-stretch p-1.5 sm:p-3">
-                <div className="w-full rounded-lg bg-[#071032] border border-blue-500/25 p-3 sm:p-4 flex flex-col min-h-[180px] sm:min-h-[320px] md:min-h-[380px]">
-                  <div className="flex items-center gap-2 mb-3 sm:mb-4">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F57]" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FEBC2E]" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
-                    <div className="ml-2 text-[11px] sm:text-xs text-slate-400 font-medium tracking-wide truncate">
-                      2d-software — terminal
-                    </div>
-                  </div>
-                  <div className="flex-1 overflow-auto pr-1">
-                    <pre className="font-mono text-[11px] sm:text-sm md:text-base text-emerald-300 leading-5 sm:leading-7 whitespace-pre-wrap">
-                      <TerminalAnimation />
-                    </pre>
-                  </div>
-                </div>
+              <h1 className="hero-title mb-4 text-[2.5rem] font-extrabold leading-[1.04] text-white sm:text-6xl lg:mb-5 lg:text-[3.9rem] xl:text-[4.6rem]">
+                Software de alto impacto
+              </h1>
+              <p className="hero-copy mb-3 max-w-[42ch] text-base leading-relaxed text-slate-200 sm:text-lg lg:mb-5">
+                Interfaces claras, código escalável e produtos que resolvem o dia a dia de negócios reais.
+              </p>
+              <p className="hero-copy mb-5 max-w-[42ch] text-[15px] font-semibold leading-relaxed text-white sm:text-lg lg:mb-8">
+                Criamos qualquer solução digital: sites, aplicativos, lojas online, sistemas de gestão, mapas interativos
+                e agentes de IA.
+              </p>
+              <div className="hero-cta pointer-events-auto flex flex-wrap gap-2.5 sm:gap-3">
+                <a
+                  href={LEGAL.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  tabIndex={intro ? 0 : -1}
+                  className="pressable inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-white px-3 text-sm font-bold min-[380px]:px-3.5 min-[380px]:text-[15px] sm:text-base text-ink hover:bg-sky-100 sm:px-6"
+                >
+                  <MessageCircle className="h-5 w-5 text-emerald" aria-hidden />
+                  Pedir um orçamento
+                </a>
+                <a
+                  href="#sistemas"
+                  onClick={(e) => handleInternalHashClick(e, '#sistemas')}
+                  tabIndex={intro ? 0 : -1}
+                  className="pressable group inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl border border-white/35 bg-white/10 px-3 text-sm font-bold min-[380px]:px-3.5 min-[380px]:text-[15px] sm:text-base text-white hover:bg-white/20 sm:px-6"
+                >
+                  Ver sistemas
+                  <ArrowRight className="cta-arrow hidden h-5 w-5 min-[430px]:block" aria-hidden />
+                </a>
               </div>
             </div>
+
+            {INNOVATIONS.map((item, i) => {
+              const on = i + 1 === index;
+              return (
+                <article
+                  key={item.id}
+                  className="innovation-copy max-w-[29rem] self-end [grid-area:1/1] lg:self-center"
+                  data-state={chapterState(i + 1, index)}
+                  aria-hidden={!on}
+                >
+                  <h2 className="mb-3 flex items-center gap-3 text-[2.3rem] font-extrabold leading-none text-white sm:gap-4 sm:text-6xl lg:mb-5 lg:text-[4rem] xl:text-[4.6rem]">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white sm:h-16 sm:w-16 sm:rounded-2xl">
+                      <img src={BRAND[item.id].logo} alt="" width={64} height={64} className="h-full w-full object-cover" />
+                    </span>
+                    <span className="whitespace-nowrap">{item.name}</span>
+                  </h2>
+                  <p className="mb-2.5 text-lg font-bold leading-snug text-white sm:text-2xl lg:mb-4 lg:text-[1.65rem]">
+                    {item.title}
+                  </p>
+                  <p className="mb-3 text-sm leading-relaxed text-slate-300 sm:text-base lg:mb-5">{item.body}</p>
+                  <ul className="innovation-points mb-4 hidden space-y-2 sm:block lg:mb-7">
+                    {item.points.map((point) => (
+                      <li key={point} className="flex gap-3 text-sm text-slate-200">
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" aria-hidden />
+                        {point}
+                      </li>
+                    ))}
+                  </ul>
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabIndex={on ? 0 : -1}
+                    className="pressable pointer-events-auto inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-ink hover:bg-sky-100"
+                  >
+                    {item.linkLabel}
+                    <ArrowUpRight className="h-4 w-4" aria-hidden />
+                  </a>
+                </article>
+              );
+            })}
+          </div>
+
+          <div className="absolute inset-x-4 bottom-3 sm:inset-x-6 lg:bottom-4">
+            <ChapterNav
+              items={NAV}
+              index={index - 1}
+              onSelect={(i) => goTo(i + 1)}
+              dark
+              className="pointer-events-auto"
+            />
+            <p className="mb-0 mt-1 min-h-[1.4em] text-[10px] leading-snug text-slate-400 lg:mt-3 lg:text-[11px]">
+              {INNOVATIONS[index - 1]?.id === 'explorer' && 'Relevo e imagem de satélite reais. Contém dados Copernicus Sentinel 2026 modificados.'}
+            </p>
           </div>
         </div>
       </div>
-
-      <a
-        href="#sobre"
-        onClick={(e) => handleInternalHashClick(e, '#sobre')}
-        className="scroll-cue absolute bottom-5 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-1 text-brand/70 hover:text-brand"
-        aria-label="Ir para Sobre"
-      >
-        <span className="text-[10px] font-bold uppercase tracking-[0.18em]">Explorar</span>
-        <ChevronDown className="h-5 w-5" />
-      </a>
     </section>
   );
 };

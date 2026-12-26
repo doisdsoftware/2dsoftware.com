@@ -39,36 +39,40 @@ constants/consent.ts # LGPD banner: localStorage, CONSENT_POLICY_VERSION=4
 utils/scrollToHash.ts # Navegação âncora com offset da navbar (mobile-safe)
 components/          # UI por seção
 logo/                # Logos dos apps (PNG)
-textures/            # earth-day.jpg, earth-normal.jpg, earth-clouds.png, earth-lights.png
+textures/            # earth-day.webp e earth-day-m.webp (NASA Blue Marble), earth-normal.jpg, earth-clouds.png
 src/styles/cards-3d.css
 ```
 
 ## Fluxo da página (`App.tsx`)
 Ordem no `<main>`:
-1. **Hero** (`#` implícito) — H1 “Software de alto impacto”, terminal animado, CTAs WhatsApp + `#produtos`
+1. **Hero** `#inicio` — palco 3D fixo que avança com o scroll. Primeiro a abertura (título, CTAs e as soluções em volta de telas reais, `components/innovation/showcase.tsx`; notebook e celular em `devices.tsx`, com as capturas de `assets/telas`), depois um capítulo por item de `constants/innovations.ts`, com o nome do sistema em destaque. A ordem segue `SHOTS` em `InnovationScene.tsx`. O mapa só aparece no City Explorer, como exemplo de solução para qualquer cliente (`components/innovation/terrain.tsx`: relevo real, Sentinel-2, casas e árvores de `cidade.bin`; rota ilustrativa em `rota.json`; jipe em `vehicles.tsx`). Manter o crédito Copernicus na tela do mapa
 2. **About** `#sobre` — história Mantiqueira, especialidades
-3. **GlobeApps** `#ecossistema` — globo Terra 3D + sprites dos apps + `GlobeAmbientBridge` (cometas CSS)
-4. **Products** `#produtos` — cards de `PRODUCTS` (links externos)
-5. **SitesSection** `#sites` — serviços de sites + card “Destaques” (tech badges)
-6. **Features** `#vantagens` — grid clicável → modal com detalhes (`FEATURES`)
-7. **TechSection** `#tecnologia` — tipos de aplicação (mobile, SaaS, mapas…)
-8. **Footer** — CTAs, mapa do site, modais legais, Instagram
+3. **GlobeApps** `#ecossistema` — globo Terra 3D + sprites dos apps
+4. **Portfolio** `#portfolio` — “Nossos parceiros”, passa para os lados com o scroll (`PROJECTS` em `constants/portfolio.ts`)
+5. **Systems** `#sistemas` — PDV e AgendaGuia, com os estabelecimentos que usam em texto menor (`constants/systems.ts`)
+6. **SitesSection** `#sites`
+7. **Features** `#vantagens`
+8. **TechSection** `#tecnologia`
+9. **Footer**
 
-**Fora do main:** `AnimatedBackground` (fixo, araucárias, neve digital, bondinho), `ConsentGate`, `Navbar` (fixo z-70/110).
+O wrapper da página usa `overflow-x-clip`. Não trocar por `overflow-x-hidden`: isso desliga o `sticky` da abertura e dos parceiros.
+
+**Fora do main:** `ConsentGate` e `Navbar` (fixo, transparente sobre a abertura escura).
 
 ## Navegação
-- `NAV_ITEMS` (navbar): Sobre, Globo, Produtos, Sites, Vantagens — **sem** Tecnologia
+- `NAV_ITEMS` (navbar): Sobre, Globo, Parceiros, Sistemas, Sites, Vantagens — **sem** Tecnologia
 - `footerNav` inclui também **Tecnologia** `#tecnologia`
+- Os produtos ficam na abertura; `#destaque-<id>` leva a cada um. Não há seção Produtos separada
 - Âncoras: `handleInternalHashClick` + `scroll-margin-top` em `index.css`
 
-## Produtos (`constants.tsx` → globo + cards)
+## Produtos (`constants.tsx` → globo)
 | id | título | URL produção |
 |----|--------|----------------|
-| fidelidade | App Cartão Fidelidade | `https://appfidelidade-production.up.railway.app/` |
+| fidelidade | PDV | `https://pdvonline.2dsoftware.com.br/login` |
 | delivery | App Delivery | `https://cardapiodelivery.2dsoftware.com.br/` |
-| explorer | City Explorer | `https://cityexplorer.2dsoftware.com.br/` |
-| agendai | App AgendAI | `https://agend-ai-jade.vercel.app/` |
-| cardapio | App Cardápio | `https://cardapiomesa.2dsoftware.com.br/` |
+| explorer | City Explorer | `https://www.cityexplorer.site/` |
+| agendaguia | AgendaGuia | `https://agendaguia-production.up.railway.app/` |
+| contas | Contas (finanças e ponto) | `https://contas-ivory.vercel.app/` |
 
 Logos no globo: `GlobeApps` `IMAGE_MAP` por `product.id` + imports em `logo/`.
 
@@ -78,13 +82,10 @@ Logos no globo: `GlobeApps` `IMAGE_MAP` por `product.id` + imports em `logo/`.
 - Alterar política → incrementar `CONSENT_POLICY_VERSION` em `constants/consent.ts`
 
 ## Globo (`GlobeApps.tsx`)
-- `EarthScene` com texturas reais (day, normal, clouds, lights)
+- `EarthScene` com texturas reais (day, normal, clouds), iluminado de dia
 - `Sprites` — bolhas com logos, oclusão atrás do globo (ghost), conexões com partículas
 - `GlobeAmbientBridge` — cometas Framer Motion sobre o fundo (respeita `prefers-reduced-motion`)
 - Drag + auto-rotação; responsivo (raio/altura por viewport)
-
-## Componentes legados (não usados no App)
-- `EcosystemSection.tsx`, `EcossistemaParticulas.tsx` — versões antigas do ecossistema
 
 ## Convenções de código
 - Conteúdo editável: preferir `constants.tsx` (produtos, features, nav)
@@ -105,5 +106,4 @@ Logos no globo: `GlobeApps` `IMAGE_MAP` por `product.id` + imports em `logo/`.
 ## Pontos de atenção
 - `tailwind.config.cjs` content `./**/*.{ts,tsx}` pode escanear `node_modules` (build lento)
 - Bundle JS grande (~1MB+) por Three.js
-- `logo.svg` referenciado no Navbar como fallback — verificar se existe em `logo/`
-- SEO: só `<title>` no HTML; meta OG ainda não implementadas
+- SEO: description, Open Graph (`public/og.jpg`), JSON-LD, `robots.txt` e `sitemap.xml`

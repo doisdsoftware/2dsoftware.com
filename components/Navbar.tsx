@@ -1,23 +1,23 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
+import logoUrl from '../logo/2d-simbolo.webp';
 import { NAV_ITEMS } from '../constants';
 import { handleInternalHashClick } from '../utils/scrollToHash';
 import { MENU_TRANSITION } from '../utils/motion';
 import { useActiveSection } from '../utils/useActiveSection';
 
-const logoPngUrl = new URL('../logo/ChatGPT Image 14 de fev. de 2026, 19_14_24.png', import.meta.url).href;
-const logoSvgUrl = new URL('../logo/logo.svg', import.meta.url).href;
-
 const Navbar: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [overHero, setOverHero] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [logoSrc, setLogoSrc] = useState<string>(logoPngUrl);
   const sectionIds = useMemo(
     () => NAV_ITEMS.map((item) => item.href.replace('#', '')).filter(Boolean),
     []
   );
   const activeSection = useActiveSection(sectionIds);
+  /** Sobre a abertura escura, a barra fica clara no texto e escura no fundo. */
+  const onDark = overHero;
 
   useEffect(() => {
     let ticking = false;
@@ -26,6 +26,8 @@ const Navbar: React.FC = () => {
       ticking = true;
       requestAnimationFrame(() => {
         setIsScrolled(window.scrollY > 20);
+        const hero = document.getElementById('inicio');
+        setOverHero(!!hero && hero.getBoundingClientRect().bottom > 60);
         ticking = false;
       });
     };
@@ -48,15 +50,6 @@ const Navbar: React.FC = () => {
     };
   }, [mobileMenuOpen]);
 
-  useEffect(() => {
-    let mounted = true;
-    const img = new Image();
-    img.src = logoPngUrl;
-    img.onload = () => { if (mounted) setLogoSrc(logoPngUrl); };
-    img.onerror = () => { if (mounted) setLogoSrc(logoSvgUrl); };
-    return () => { mounted = false; };
-  }, []);
-
   return (
     <nav
       className={`fixed top-0 left-0 right-0 pt-[env(safe-area-inset-top,0px)] ${
@@ -65,7 +58,9 @@ const Navbar: React.FC = () => {
           : 'z-[70] overflow-visible'
       } ${
         isScrolled
-          ? 'h-[calc(3.25rem+env(safe-area-inset-top,0px))] border-b border-brand/15 bg-white/85 backdrop-blur-md shadow-sm'
+          ? `h-[calc(3.25rem+env(safe-area-inset-top,0px))] border-b backdrop-blur-md ${
+              onDark ? 'border-white/10 bg-[#050d24]/70' : 'border-brand/15 bg-white/85 shadow-sm'
+            }`
           : 'h-[calc(5rem+env(safe-area-inset-top,0px))] bg-transparent'
       }`}
       style={{
@@ -76,7 +71,7 @@ const Navbar: React.FC = () => {
       {mobileMenuOpen && (
         <button
           type="button"
-          className="sm:hidden fixed inset-0 z-0 cursor-default bg-ink/45"
+          className="lg:hidden fixed inset-0 z-0 cursor-default bg-ink/45"
           aria-label="Fechar menu"
           onClick={() => setMobileMenuOpen(false)}
         />
@@ -98,21 +93,20 @@ const Navbar: React.FC = () => {
             }}
           >
             <img
-              src={logoSrc}
+              src={logoUrl}
               alt=""
               width={44}
               height={44}
-              className="w-full h-full object-contain"
+              className={`w-full h-full object-contain ${onDark ? 'brightness-0 invert' : ''}`}
               loading="eager"
               decoding="async"
-              onError={(e) => { (e.currentTarget as HTMLImageElement).src = logoSvgUrl; }}
             />
           </div>
-          <span className="hidden sm:inline-block text-[15px] font-semibold tracking-tight text-ink">
+          <span className={`hidden sm:inline-block text-base font-bold tracking-tight ${onDark ? 'text-white' : 'text-ink'}`}>
             2D Software
           </span>
         </a>
-        <div className="hidden sm:flex min-w-0 items-center gap-4 md:gap-6 lg:gap-8">
+        <div className="hidden lg:flex min-w-0 items-center gap-5 xl:gap-7">
           {NAV_ITEMS.map((item) => {
             const id = item.href.replace('#', '');
             return (
@@ -125,7 +119,7 @@ const Navbar: React.FC = () => {
                     : undefined
                 }
                 data-active={activeSection === id ? 'true' : 'false'}
-                className="nav-link whitespace-nowrap text-xs sm:text-sm font-medium"
+                className={`nav-link ${onDark ? 'nav-link-dark' : ''} whitespace-nowrap text-xs sm:text-sm font-medium`}
               >
                 {item.label}
               </a>
@@ -143,7 +137,7 @@ const Navbar: React.FC = () => {
 
         <button
           type="button"
-          className="sm:hidden touch-manipulation text-ink p-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+          className={`lg:hidden touch-manipulation ${onDark ? 'text-white' : 'text-ink'} p-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2`}
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-nav-menu"
@@ -163,7 +157,7 @@ const Navbar: React.FC = () => {
             animate={{ opacity: 1, transform: 'translateY(0px)' }}
             exit={{ opacity: 0, transform: 'translateY(-8px)' }}
             transition={MENU_TRANSITION}
-            className="absolute top-full left-0 right-0 z-[60] border-t border-slate-700 bg-slate-950 shadow-lift sm:hidden max-h-[min(80svh,32rem)] overflow-y-auto"
+            className="absolute top-full left-0 right-0 z-[60] border-t border-slate-700 bg-slate-950 shadow-lift lg:hidden max-h-[min(80svh,32rem)] overflow-y-auto"
           >
             <div className="flex flex-col gap-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
               {NAV_ITEMS.map((item, i) => (

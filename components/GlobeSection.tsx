@@ -3,7 +3,7 @@ import React, { Suspense, useEffect, useRef, useState } from 'react';
 const GlobeApps = React.lazy(() => import('./GlobeApps'));
 
 const SECTION_GRADIENT =
-  'linear-gradient(180deg, #f8fafc 0%, #bdd6f2 9%, #5e9edc 21%, #2874c6 30%, #0c469c 42%, #052a6e 66%, #ffffff 100%)';
+  'linear-gradient(180deg, #f8fafc 0%, #dcecfb 12%, #a9d3f7 32%, #7cbcf2 54%, #a5d2f7 76%, #e3f0fc 92%, #EEF2F7 100%)';
 
 function GlobeShell({ loading }: { loading?: boolean }) {
   return (
