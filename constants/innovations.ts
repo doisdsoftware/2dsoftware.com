@@ -1,8 +1,7 @@
 export type Innovation = {
-  id: string;
-  /** Rótulo curto da navegação lateral */
-  short: string;
-  kicker: string;
+  /** Também escolhe o logo e a cor em components/Hero.tsx */
+  id: 'pdv' | 'agendaguia' | 'delivery' | 'contas' | 'explorer';
+  name: string;
   title: string;
   body: string;
   points: string[];
@@ -13,51 +12,8 @@ export type Innovation = {
 /** A ordem precisa ser a mesma de SHOTS em components/InnovationScene.tsx, que começa com a abertura. */
 export const INNOVATIONS: Innovation[] = [
   {
-    id: 'convention',
-    short: 'Mapa do Convention',
-    kicker: 'Visite Campos do Jordão',
-    title: 'Toda a cidade em um só mapa',
-    body: 'O mapa do Convention reúne hotéis, restaurantes e atrações. O visitante busca, filtra por região e planeja a viagem antes de subir a serra.',
-    points: [
-      'Associados com página, contato e localização',
-      'Português, inglês e espanhol',
-      'JordanIA, assistente virtual do destino',
-    ],
-    href: 'https://www.visitecamposdojordao.org.br/',
-    linkLabel: 'Visitar o portal',
-  },
-  {
-    id: 'explorer',
-    short: 'City Explorer',
-    kicker: 'O guia da cidade',
-    title: 'Do Baú ao Horto com a rota na mão',
-    body: 'O City Explorer mostra o que visitar, traça o caminho e ainda dá desconto no comércio local. Serve ao turista e a quem mora aqui.',
-    points: [
-      'Mapa ao vivo, roteiros prontos e avisos da cidade',
-      'Voucher de desconto para quem cria a conta',
-      'Parceiros com página, stories e mensagens',
-    ],
-    href: 'https://www.cityexplorer.site/',
-    linkLabel: 'Abrir o guia',
-  },
-  {
-    id: 'agendaguia',
-    short: 'AgendaGuia',
-    kicker: 'AgendaGuia',
-    title: 'O agente de IA atende e agenda por você',
-    body: 'Pela integração oficial da Meta, um agente de IA conversa com o cliente no WhatsApp e faz a reserva na agenda, 24 horas por dia.',
-    points: [
-      'Passa informações, envia catálogos e tira dúvidas',
-      'Reserva direto na agenda, a qualquer hora',
-      'Relatórios e gráficos para a empresa',
-    ],
-    href: 'https://agendaguia-production.up.railway.app/',
-    linkLabel: 'Abrir o AgendaGuia',
-  },
-  {
     id: 'pdv',
-    short: 'PDV online',
-    kicker: 'Ponto de venda',
+    name: 'PDV',
     title: 'Venda, emita nota e atenda online',
     body: 'Um ponto de venda completo para o seu comércio, com um agente de IA no WhatsApp que consulta o sistema e agenda sozinho.',
     points: [
@@ -69,9 +25,34 @@ export const INNOVATIONS: Innovation[] = [
     linkLabel: 'Abrir o PDV',
   },
   {
+    id: 'agendaguia',
+    name: 'AgendaGuia',
+    title: 'O agente de IA atende e agenda por você',
+    body: 'Pela integração oficial da Meta, um agente de IA conversa com o cliente no WhatsApp e faz a reserva na agenda, 24 horas por dia.',
+    points: [
+      'Passa informações, envia catálogos e tira dúvidas',
+      'Reserva direto na agenda, a qualquer hora',
+      'Relatórios e gráficos para a empresa',
+    ],
+    href: 'https://agendaguia-production.up.railway.app/',
+    linkLabel: 'Abrir o AgendaGuia',
+  },
+  {
+    id: 'delivery',
+    name: 'Delivery',
+    title: 'Do pedido online à entrega',
+    body: 'Sistema completo de pedidos online, gestão de entregas e integração com meios de pagamento.',
+    points: [
+      'Carrinho e checkout integrados',
+      'Roteirização de entregas',
+      'Painel de pedidos em tempo real',
+    ],
+    href: 'https://cardapiodelivery.2dsoftware.com.br/admin',
+    linkLabel: 'Abrir o Delivery',
+  },
+  {
     id: 'contas',
-    short: 'Finanças e ponto',
-    kicker: 'Contas',
+    name: 'Contas',
     title: 'Seu dinheiro e suas horas, dia por dia',
     body: 'O Contas marca no calendário o que entra e o que sai, prevê quanto sobra no fim do mês e registra o ponto do trabalho.',
     points: [
@@ -81,5 +62,18 @@ export const INNOVATIONS: Innovation[] = [
     ],
     href: 'https://contas-ivory.vercel.app/',
     linkLabel: 'Conhecer o Contas',
+  },
+  {
+    id: 'explorer',
+    name: 'City Explorer',
+    title: 'Do Baú ao Horto com a rota na mão',
+    body: 'O City Explorer mostra o que visitar, traça o caminho e ainda dá desconto no comércio local. Fazemos mapas assim para qualquer cidade ou empresa.',
+    points: [
+      'Mapa ao vivo, roteiros prontos e avisos da cidade',
+      'Voucher de desconto para quem cria a conta',
+      'Lugares, rotas e visual definidos para cada cliente',
+    ],
+    href: 'https://www.cityexplorer.site/',
+    linkLabel: 'Abrir o guia',
   },
 ];

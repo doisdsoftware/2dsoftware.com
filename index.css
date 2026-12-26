@@ -687,6 +687,20 @@ p { margin-bottom: 1rem; color: var(--ink-muted); }
   }
 }
 
+/* Celular baixo: texto da abertura mais compacto */
+@media (max-height: 740px) and (max-width: 639px) {
+  .hero-title {
+    font-size: 2rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .hero-copy {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin-bottom: 0.7rem;
+  }
+}
+
 /* Celular deitado */
 @media (max-height: 500px) {
   .innovation-points {
@@ -716,18 +730,23 @@ p { margin-bottom: 1rem; color: var(--ink-muted); }
   }
 }
 
-/* Abertura: a serra em foto e, em seguida, o mapa 3D */
+/* Abertura: fundo escuro com a cor de cada sistema */
 .hero {
-  background: linear-gradient(180deg, #061230 0%, #0e2c63 48%, #0a1c42 78%, #050d24 100%);
+  background: linear-gradient(180deg, #071130 0%, #0a1a40 55%, #050d24 100%);
 }
 
-.hero-land {
-  height: 58%;
-  transition: opacity 900ms ease;
+.hero-tone {
+  opacity: 0.62;
+  transition: background-color 900ms ease;
+  -webkit-mask-image: radial-gradient(62% 70% at 70% 46%, #000 0%, transparent 100%);
+  mask-image: radial-gradient(62% 70% at 70% 46%, #000 0%, transparent 100%);
 }
 
-.hero-land[data-hidden='true'] {
-  opacity: 0;
+@media (max-width: 1023px) {
+  .hero-tone {
+    -webkit-mask-image: radial-gradient(110% 46% at 50% 40%, #000 0%, transparent 100%);
+    mask-image: radial-gradient(110% 46% at 50% 40%, #000 0%, transparent 100%);
+  }
 }
 
 .hero-scene {

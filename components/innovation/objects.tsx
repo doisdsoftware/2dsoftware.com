@@ -62,7 +62,7 @@ export const RoundedSlab: React.FC<{
 
 
 /** Aviso flutuante que aparece e some em ciclo, ao lado do objeto principal. */
-const Toast: React.FC<{
+export const Toast: React.FC<{
   title: string;
   detail: string;
   color: string;
