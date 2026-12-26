@@ -1,122 +1,22 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { useFrame, useLoader } from '@react-three/fiber';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import convention from '../../assets/portfolio/convention.webp';
-import explorer from '../../assets/portfolio/city-explorer.webp';
-import ame from '../../assets/portfolio/ame-campos.webp';
-import patinhas from '../../assets/portfolio/patinhas.webp';
-import explorerPhone from '../../assets/portfolio/city-explorer-celular.webp';
-import { FONT, makeTexture, RoundedSlab, Toast, type Vec3 } from './objects';
+import convention from '../../assets/telas/convention.webp';
+import explorer from '../../assets/telas/city-explorer.webp';
+import ame from '../../assets/telas/ame-campos.webp';
+import patinhas from '../../assets/telas/patinhas.webp';
+import conventionPhone from '../../assets/telas/convention-celular.webp';
+import explorerPhone from '../../assets/telas/city-explorer-celular.webp';
+import amePhone from '../../assets/telas/ame-campos-celular.webp';
+import patinhasPhone from '../../assets/telas/patinhas-celular.webp';
+import { drawStatusBar, Laptop, Phone } from './devices';
+import { Toast } from './objects';
+import { FONT, makeTexture, type Vec3 } from './shapes';
 import { Scooter } from './vehicles';
 
-const SCREENS = [convention, explorer, ame, patinhas];
-
-/** Troca suave entre as telas de projetos reais. */
-const Slideshow: React.FC<{ size: [number, number]; still: boolean }> = ({ size, still }) => {
-  const maps = useLoader(THREE.TextureLoader, SCREENS);
-  const material = useMemo(() => {
-    maps.forEach((m) => {
-      m.colorSpace = THREE.SRGBColorSpace;
-      m.anisotropy = 8;
-      m.needsUpdate = true;
-    });
-    return new THREE.ShaderMaterial({
-      uniforms: { a: { value: maps[0] }, b: { value: maps[1] }, k: { value: 0 } },
-      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: `
-        uniform sampler2D a, b; uniform float k; varying vec2 vUv;
-        void main() {
-          float w = smoothstep(0.0, 0.18, k * 1.18 - vUv.x);
-          gl_FragColor = vec4(mix(texture2D(a, vUv + vec2(k * 0.06, 0.0)).rgb, texture2D(b, vUv).rgb, w), 1.0);
-          #include <colorspace_fragment>
-        }`,
-    });
-  }, [maps]);
-  useEffect(() => () => material.dispose(), [material]);
-  useFrame(({ clock }) => {
-    if (still) return;
-    const t = clock.elapsedTime / 4.5;
-    const i = Math.floor(t);
-    material.uniforms.a.value = maps[i % maps.length];
-    material.uniforms.b.value = maps[(i + 1) % maps.length];
-    material.uniforms.k.value = THREE.MathUtils.smootherstep(t - i, 0.78, 1);
-  });
-  return (
-    <mesh material={material}>
-      <planeGeometry args={size} />
-    </mesh>
-  );
-};
-
-const Laptop: React.FC<{ still: boolean }> = ({ still }) => {
-  const keys = useMemo(
-    () =>
-      makeTexture(1024, 640, (ctx) => {
-        ctx.fillStyle = '#c3cad4';
-        ctx.fillRect(0, 0, 1024, 640);
-        ctx.fillStyle = '#1e2633';
-        ctx.beginPath();
-        ctx.roundRect(70, 50, 884, 330, 18);
-        ctx.fill();
-        ctx.fillStyle = '#364152';
-        for (let r = 0; r < 5; r++) {
-          for (let c = 0; c < 13; c++) {
-            if (r === 4 && c > 3 && c < 9) continue;
-            ctx.beginPath();
-            ctx.roundRect(84 + c * 66.5, 63 + r * 62, 58, 53, 8);
-            ctx.fill();
-          }
-        }
-        ctx.beginPath();
-        ctx.roundRect(84 + 4 * 66.5, 63 + 4 * 62, 324, 53, 8);
-        ctx.fill();
-        ctx.fillStyle = '#b1b9c5';
-        ctx.beginPath();
-        ctx.roundRect(342, 410, 340, 200, 18);
-        ctx.fill();
-      }),
-    []
-  );
-  const shell = <meshStandardMaterial color="#cdd4de" metalness={0.7} roughness={0.32} />;
-  return (
-    <group>
-      <group position={[0, 0.95, -0.62]} rotation={[-0.16, 0, 0]}>
-        <RoundedSlab size={[2.9, 1.9, 0.05]} radius={0.09}>
-          <meshStandardMaterial color="#11161f" metalness={0.4} roughness={0.35} />
-        </RoundedSlab>
-        <group position={[0, 0.01, 0.052]}>
-          <Slideshow size={[2.74, 1.7125]} still={still} />
-        </group>
-      </group>
-      <group rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0.42]}>
-        <RoundedSlab size={[2.95, 1.95, 0.07]} radius={0.1}>
-          {shell}
-        </RoundedSlab>
-        <mesh position={[0, 0, 0.0575]}>
-          <planeGeometry args={[2.72, 1.7]} />
-          <meshStandardMaterial map={keys} metalness={0.3} roughness={0.5} />
-        </mesh>
-      </group>
-    </group>
-  );
-};
-
-/** Celular com uma imagem na tela. */
-const Phone: React.FC<{ map: THREE.Texture; position: Vec3; rotation?: Vec3 }> = ({
-  map,
-  position,
-  rotation = [0, 0, 0],
-}) => (
-  <group position={position} rotation={rotation}>
-    <RoundedSlab size={[1.02, 1.74, 0.09]} radius={0.14}>
-      <meshStandardMaterial color="#0f172a" roughness={0.28} metalness={0.6} />
-    </RoundedSlab>
-    <mesh position={[0, 0, 0.07]}>
-      <planeGeometry args={[0.94, 1.6]} />
-      <meshBasicMaterial map={map} toneMapped={false} />
-    </mesh>
-  </group>
-);
+/** Mesma ordem nas duas telas: o projeto aparece no notebook e no celular ao mesmo tempo. */
+const DESKTOP = [convention, explorer, ame, patinhas];
+const MOBILE = [conventionPhone, explorerPhone, amePhone, patinhasPhone];
 
 const ICONS: Record<string, string> = {
   site: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z M2 12h20 M12 2a15 15 0 0 1 0 20 M12 2a15 15 0 0 0 0 20',
@@ -129,11 +29,11 @@ const ICONS: Record<string, string> = {
 
 const SERVICES: { icon: string; label: string; color: string; position: Vec3 }[] = [
   { icon: 'site', label: 'Sites', color: '#2563eb', position: [-0.95, 2.35, -0.3] },
-  { icon: 'app', label: 'Aplicativos', color: '#7c3aed', position: [2.3, 1.72, 0] },
-  { icon: 'shop', label: 'Lojas online', color: '#ea580c', position: [-0.95, -0.5, 1.5] },
+  { icon: 'app', label: 'Aplicativos', color: '#7c3aed', position: [2.3, 1.95, 0] },
+  { icon: 'shop', label: 'Lojas online', color: '#ea580c', position: [-0.95, -0.44, 1.75] },
   { icon: 'system', label: 'Sistemas', color: '#0891b2', position: [0.95, 2.55, -0.3] },
-  { icon: 'ai', label: 'Agentes de IA', color: '#059669', position: [0.55, -0.92, 1.6] },
-  { icon: 'map', label: 'Mapas', color: '#dc2626', position: [2.05, -0.78, 1.3] },
+  { icon: 'ai', label: 'Agentes de IA', color: '#059669', position: [0.55, -0.66, 1.75] },
+  { icon: 'map', label: 'Mapas', color: '#dc2626', position: [2.05, -0.78, 1.4] },
 ];
 
 const ServiceCard: React.FC<(typeof SERVICES)[number] & { order: number; still: boolean }> = ({
@@ -194,33 +94,29 @@ const ServiceCard: React.FC<(typeof SERVICES)[number] & { order: number; still: 
 };
 
 /** Abertura: o que a 2D cria, em volta de telas de projetos reais. */
-export const Solutions: React.FC<{ still: boolean }> = ({ still }) => {
-  const phone = useLoader(THREE.TextureLoader, explorerPhone);
-  useEffect(() => {
-    phone.colorSpace = THREE.SRGBColorSpace;
-    phone.anisotropy = 8;
-    phone.needsUpdate = true;
-  }, [phone]);
-  return (
-    <group>
-      <Laptop still={still} />
-      <Phone map={phone} position={[1.9, 0.42, 0.95]} rotation={[-0.06, -0.12, 0]} />
-      {SERVICES.map((s, i) => (
-        <ServiceCard key={s.label} {...s} order={i} still={still} />
-      ))}
+export const Solutions: React.FC<{ still: boolean }> = ({ still }) => (
+  <group>
+    <group position={[-0.2, 0.08, -0.55]} rotation={[0.05, 0, 0]} scale={0.94}>
+      <Laptop images={DESKTOP} still={still} />
     </group>
-  );
-};
+    <Phone images={MOBILE} size={[0.93, 1.93]} position={[1.98, 0.42, 1.15]} rotation={[-0.06, -0.14, 0]} still={still} />
+    {SERVICES.map((s, i) => (
+      <ServiceCard key={s.label} {...s} order={i} still={still} />
+    ))}
+  </group>
+);
 
 /** Delivery: pedido no celular e moto a caminho. */
 export const DeliveryKit: React.FC<{ still: boolean }> = ({ still }) => {
   const map = useMemo(
     () =>
-      makeTexture(512, 872, (ctx) => {
+      makeTexture(512, 1024, (ctx) => {
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, 512, 872);
+        ctx.fillRect(0, 0, 512, 1024);
         ctx.fillStyle = '#ea580c';
-        ctx.fillRect(0, 0, 512, 132);
+        ctx.fillRect(0, 0, 512, 190);
+        drawStatusBar(ctx, '#ffffff');
+        ctx.translate(0, 58);
         ctx.fillStyle = '#ffffff';
         ctx.font = `700 38px ${FONT}`;
         ctx.fillText('Seu pedido', 34, 88);
@@ -265,7 +161,7 @@ export const DeliveryKit: React.FC<{ still: boolean }> = ({ still }) => {
           ctx.fill();
         });
         ['Pedido recebido', 'Pagamento aprovado', 'Saiu para entrega'].forEach((label, i) => {
-          const y = 505 + i * 82;
+          const y = 512 + i * 104;
           ctx.fillStyle = i === 2 ? '#ea580c' : '#059669';
           ctx.beginPath();
           ctx.arc(58, y, 23, 0, 7);
@@ -283,12 +179,12 @@ export const DeliveryKit: React.FC<{ still: boolean }> = ({ still }) => {
         });
         ctx.fillStyle = '#0f172a';
         ctx.beginPath();
-        ctx.roundRect(34, 752, 444, 82, 24);
+        ctx.roundRect(34, 836, 444, 82, 24);
         ctx.fill();
         ctx.fillStyle = '#ffffff';
         ctx.font = `700 32px ${FONT}`;
         ctx.textAlign = 'center';
-        ctx.fillText('Acompanhar entrega', 256, 804);
+        ctx.fillText('Acompanhar entrega', 256, 888);
       }),
     []
   );

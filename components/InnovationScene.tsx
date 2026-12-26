@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { prefersReducedMotion } from '../utils/motion';
 import route from '../assets/mapa/rota.json';
-import { CalendarBoard, FinanceClock, FONT, makeTexture, PosTerminal, type Vec3 } from './innovation/objects';
+import { CalendarBoard, FinanceClock, PosTerminal } from './innovation/objects';
+import { FONT, makeTexture, type Vec3 } from './innovation/shapes';
 import { DeliveryKit, Solutions } from './innovation/showcase';
 import { at, Mist, Terrain, Town, useRelief, type Relief, type TerrainUniforms } from './innovation/terrain';
 import { Jeep } from './innovation/vehicles';
@@ -12,19 +13,19 @@ import { Jeep } from './innovation/vehicles';
 /** Enquadramento da abertura e de cada capítulo, na ordem de INNOVATIONS. `narrow` é o recuo em telas estreitas. */
 const SHOTS: { pos: Vec3; target: Vec3; narrow: number }[] = [
   { pos: [-1.5, 4.6, 8.0], target: [0.35, 3.45, 0], narrow: 0.75 }, // abertura
+  { pos: [-2.2, 7.6, 11.2], target: [1.1, 0.8, -0.3], narrow: 1.0 }, // City Explorer
   { pos: [4.2, 4.6, 6.6], target: [1.5, 3.1, -0.3], narrow: 1.0 }, // PDV
   { pos: [-1.5, 4.8, 7.2], target: [0.95, 3.1, -0.3], narrow: 1.0 }, // AgendaGuia
   { pos: [2.6, 4.5, 6.9], target: [0.55, 3.0, 0], narrow: 0.95 }, // Delivery
   { pos: [0.4, 5.1, 7.4], target: [0.2, 3.4, 0.4], narrow: 0.95 }, // Contas
-  { pos: [-2.2, 7.6, 11.2], target: [1.1, 0.8, -0.3], narrow: 1.0 }, // City Explorer
 ];
 
 const INTRO = 0;
-const PDV = 1;
-const AGENDA = 2;
-const DELIVERY = 3;
-const FINANCE = 4;
-const EXPLORER = 5;
+const EXPLORER = 1;
+const PDV = 2;
+const AGENDA = 3;
+const DELIVERY = 4;
+const FINANCE = 5;
 
 /** Altura do piso de luz dos sistemas. */
 const FLOOR = 1.75;
@@ -67,11 +68,12 @@ function useSpring(chapter: ChapterRef, id: number, delay = 0) {
 /* ---------- Mapa ---------- */
 
 /** Etiqueta com pino. Mantém o tamanho na tela a qualquer distância. */
-const PlaceLabel: React.FC<{ place: Place; order: number; height: Relief; uniforms: TerrainUniforms }> = ({
+const PlaceLabel: React.FC<{ place: Place; order: number; height: Relief; uniforms: TerrainUniforms; car: THREE.Vector3 }> = ({
   place,
   order,
   height,
   uniforms,
+  car,
 }) => {
   const [x, z] = at(place.u, place.v);
   const y = useMemo(() => height(x, z), [height, x, z]);
@@ -114,6 +116,8 @@ const PlaceLabel: React.FC<{ place: Place; order: number; height: Relief; unifor
     let k = THREE.MathUtils.smootherstep(uniforms.uRise.value, from, from + 0.12);
     // Na vista geral do computador, o Baú fica atrás do texto.
     if (place === PLACES.bau && size.width >= 1024) k *= 1 - THREE.MathUtils.smoothstep(camera.position.y, 4.5, 5.5);
+    // De perto, some enquanto o jipe passa por baixo dela.
+    if (camera.position.distanceTo(world) < 5) k *= THREE.MathUtils.smoothstep(car.distanceTo(world), 0.4, 0.75);
     ref.current.visible = k > 0.01;
     const h = camera.position.distanceTo(world) * (size.width < 1024 ? 0.052 : 0.042) * k;
     sprite.current.scale.set(Math.max(0.001, h * ratio), Math.max(0.001, h), 1);
@@ -155,7 +159,7 @@ const Route: React.FC<Shared & { height: Relief; uniforms: TerrainUniforms; foll
     const c = new THREE.CatmullRomCurve3(pts);
     // Faixa plana, com a largura sempre na horizontal.
     const n = 700;
-    const half = 0.062;
+    const half = 0.085;
     const pos: number[] = [];
     const uv: number[] = [];
     const idx: number[] = [];
@@ -257,9 +261,9 @@ const Route: React.FC<Shared & { height: Relief; uniforms: TerrainUniforms; foll
       heading.current.slerp(goal.quaternion, 1 - Math.exp(-5 * dt));
       car.current.quaternion.copy(heading.current);
     }
-    // De longe o jipe cresce um pouco, para não sumir.
+    // Cabe em uma pista e meia da estrada; de longe cresce só até a largura dela.
     const d = camera.position.distanceTo(p);
-    car.current.scale.setScalar(0.2 * THREE.MathUtils.clamp(d / 5.5, 1, 2));
+    car.current.scale.setScalar(0.095 * THREE.MathUtils.clamp(d / 4, 1, 1.4));
   });
 
   return (
@@ -272,13 +276,17 @@ const Route: React.FC<Shared & { height: Relief; uniforms: TerrainUniforms; foll
   );
 };
 
-const CityMap: React.FC<Shared & { follow: THREE.Vector3; near: React.MutableRefObject<number> }> = ({
+const CityMap: React.FC<Shared & { follow: THREE.Vector3; near: React.MutableRefObject<number>; ground: React.MutableRefObject<Relief | null> }> = ({
   chapter,
   still,
   follow,
   near,
+  ground,
 }) => {
   const { height } = useRelief();
+  useEffect(() => {
+    ground.current = height;
+  }, [ground, height]);
   const root = useRef<THREE.Group>(null);
   const uniforms = useMemo<TerrainUniforms>(
     () => ({
@@ -304,7 +312,7 @@ const CityMap: React.FC<Shared & { follow: THREE.Vector3; near: React.MutableRef
       <Mist still={still} uniforms={uniforms} />
       <Route chapter={chapter} still={still} height={height} uniforms={uniforms} follow={follow} />
       {[p.capivari, p.abernessia, p.horto, p.itapeva, p.bau].map((place, i) => (
-        <PlaceLabel key={place.name} place={place} order={i} height={height} uniforms={uniforms} />
+        <PlaceLabel key={place.name} place={place} order={i} height={height} uniforms={uniforms} car={follow} />
       ))}
     </group>
   );
@@ -416,8 +424,10 @@ const Rig: React.FC<{
   /** 0 a 1: quanto a câmera já chegou ao mapa. */
   near: React.MutableRefObject<number>;
   follow: THREE.Vector3;
+  /** Altura do relevo, depois que o mapa carrega. */
+  ground: React.MutableRefObject<Relief | null>;
   still: boolean;
-}> = ({ progress, near, follow, still }) => {
+}> = ({ progress, near, follow, ground, still }) => {
   const { camera, size } = useThree();
   const state = useRef({ p: progress.current, mx: 0, my: 0, chase: 0, wait: 0 });
   const pointer = useRef({ x: 0, y: 0 });
@@ -457,7 +467,7 @@ const Rig: React.FC<{
     pos.fromArray(a.pos).lerp(tmp.fromArray(b.pos), t);
     look.fromArray(a.target).lerp(tmp.fromArray(b.target), t);
     pos.y += Math.sin(t * Math.PI) * 0.7;
-    near.current = THREE.MathUtils.clamp(s.p - (EXPLORER - 1), 0, 1);
+    near.current = THREE.MathUtils.clamp(1 - Math.abs(s.p - EXPLORER), 0, 1);
 
     const aspect = size.width / size.height;
     // Celulares baixos: a abertura tem menos espaço embaixo do texto.
@@ -480,7 +490,9 @@ const Rig: React.FC<{
     if (c > 0.001) {
       const turn = -0.45 + Math.sin(clock.elapsedTime * 0.09) * 0.35;
       const far = aspect < 1 ? 1.25 : 1;
-      tmp.set(Math.sin(turn) * 3.5 * far, 2.35 * far, Math.cos(turn) * 3.5 * far).add(car);
+      tmp.set(Math.sin(turn) * 2.3 * far, 1.5 * far, Math.cos(turn) * 2.3 * far).add(car);
+      // Não deixa a câmera atravessar um morro.
+      if (ground.current) tmp.y = Math.max(tmp.y, ground.current(tmp.x, tmp.z) + 0.6);
       pos.lerp(tmp, c);
       look.lerp(car, c);
     }
@@ -544,11 +556,12 @@ const InnovationScene: React.FC<SceneProps & { active: boolean; onReady: () => v
 }) => {
   const still = useMemo(prefersReducedMotion, []);
   const near = useRef(0);
+  const ground = useRef<Relief | null>(null);
   const follow = useMemo(() => new THREE.Vector3(), []);
   // O mapa é a parte mais pesada: só carrega depois que a abertura está na tela.
   const [withMap, setWithMap] = useState(false);
   useEffect(() => {
-    const id = window.setTimeout(() => setWithMap(true), 1800);
+    const id = window.setTimeout(() => setWithMap(true), 900);
     return () => window.clearTimeout(id);
   }, []);
   const shared: Shared = { chapter, still };
@@ -562,7 +575,7 @@ const InnovationScene: React.FC<SceneProps & { active: boolean; onReady: () => v
     >
       <Studio />
       <directionalLight position={[-6, 9, 5]} intensity={1.6} color="#fff1d6" />
-      <Rig progress={progress} near={near} follow={follow} still={still} />
+      <Rig progress={progress} near={near} follow={follow} ground={ground} still={still} />
       <Floor near={near} still={still} />
       <Suspense fallback={null}>
         <Station id={INTRO} position={INTRO_POS} rotationY={-0.12} glow="#3b82f6" {...shared}>
@@ -585,7 +598,7 @@ const InnovationScene: React.FC<SceneProps & { active: boolean; onReady: () => v
       </Suspense>
       {withMap && (
         <Suspense fallback={null}>
-          <CityMap follow={follow} near={near} {...shared} />
+          <CityMap follow={follow} near={near} ground={ground} {...shared} />
           <SoftReflections />
         </Suspense>
       )}

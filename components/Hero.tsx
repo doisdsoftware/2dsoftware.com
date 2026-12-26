@@ -189,7 +189,7 @@ const Hero: React.FC = () => {
               className="pointer-events-auto"
             />
             <p className="mb-0 mt-1 min-h-[1.4em] text-[10px] leading-snug text-slate-400 lg:mt-3 lg:text-[11px]">
-              {index === COUNT - 1 && 'Relevo e imagem de satélite reais. Contém dados Copernicus Sentinel 2026 modificados.'}
+              {INNOVATIONS[index - 1]?.id === 'explorer' && 'Relevo e imagem de satélite reais. Contém dados Copernicus Sentinel 2026 modificados.'}
             </p>
           </div>
         </div>

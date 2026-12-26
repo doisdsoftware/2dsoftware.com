@@ -12,6 +12,19 @@ export type Innovation = {
 /** A ordem precisa ser a mesma de SHOTS em components/InnovationScene.tsx, que começa com a abertura. */
 export const INNOVATIONS: Innovation[] = [
   {
+    id: 'explorer',
+    name: 'City Explorer',
+    title: 'Do Baú ao Horto com a rota na mão',
+    body: 'O City Explorer mostra o que visitar, traça o caminho e ainda dá desconto no comércio local. Fazemos mapas assim para qualquer cidade ou empresa.',
+    points: [
+      'Mapa ao vivo, roteiros prontos e avisos da cidade',
+      'Voucher de desconto para quem cria a conta',
+      'Lugares, rotas e visual definidos para cada cliente',
+    ],
+    href: 'https://www.cityexplorer.site/',
+    linkLabel: 'Abrir o guia',
+  },
+  {
     id: 'pdv',
     name: 'PDV',
     title: 'Venda, emita nota e atenda online',
@@ -62,18 +75,5 @@ export const INNOVATIONS: Innovation[] = [
     ],
     href: 'https://contas-ivory.vercel.app/',
     linkLabel: 'Conhecer o Contas',
-  },
-  {
-    id: 'explorer',
-    name: 'City Explorer',
-    title: 'Do Baú ao Horto com a rota na mão',
-    body: 'O City Explorer mostra o que visitar, traça o caminho e ainda dá desconto no comércio local. Fazemos mapas assim para qualquer cidade ou empresa.',
-    points: [
-      'Mapa ao vivo, roteiros prontos e avisos da cidade',
-      'Voucher de desconto para quem cria a conta',
-      'Lugares, rotas e visual definidos para cada cliente',
-    ],
-    href: 'https://www.cityexplorer.site/',
-    linkLabel: 'Abrir o guia',
   },
 ];

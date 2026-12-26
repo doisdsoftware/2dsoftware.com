@@ -45,7 +45,7 @@ src/styles/cards-3d.css
 
 ## Fluxo da página (`App.tsx`)
 Ordem no `<main>`:
-1. **Hero** `#inicio` — palco 3D fixo que avança com o scroll. Primeiro a abertura (título, CTAs e as soluções em volta de telas reais, `components/innovation/showcase.tsx`), depois um capítulo por item de `constants/innovations.ts`, com o nome do sistema em destaque. A ordem segue `SHOTS` em `InnovationScene.tsx`. O mapa só aparece no City Explorer, como exemplo de solução para qualquer cliente (`components/innovation/terrain.tsx`: relevo real, Sentinel-2, casas e árvores de `cidade.bin`; rota ilustrativa em `rota.json`; jipe em `vehicles.tsx`). Manter o crédito Copernicus na tela do mapa
+1. **Hero** `#inicio` — palco 3D fixo que avança com o scroll. Primeiro a abertura (título, CTAs e as soluções em volta de telas reais, `components/innovation/showcase.tsx`; notebook e celular em `devices.tsx`, com as capturas de `assets/telas`), depois um capítulo por item de `constants/innovations.ts`, com o nome do sistema em destaque. A ordem segue `SHOTS` em `InnovationScene.tsx`. O mapa só aparece no City Explorer, como exemplo de solução para qualquer cliente (`components/innovation/terrain.tsx`: relevo real, Sentinel-2, casas e árvores de `cidade.bin`; rota ilustrativa em `rota.json`; jipe em `vehicles.tsx`). Manter o crédito Copernicus na tela do mapa
 2. **About** `#sobre` — história Mantiqueira, especialidades
 3. **GlobeApps** `#ecossistema` — globo Terra 3D + sprites dos apps
 4. **Products** `#produtos` — cards de `PRODUCTS` (links externos)

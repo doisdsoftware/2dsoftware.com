@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useLoader } from '@react-three/fiber';
 import * as THREE from 'three';
 import explorerLogo from '../../logo/city-explorer.webp';
-import { makeTexture, RoundedSlab, type Vec3 } from './objects';
+import { makeTexture, RoundedSlab, type Vec3 } from './shapes';
 
 /** Perfil lateral com espessura, centrado na largura. x do desenho = comprimento. */
 const Profile: React.FC<{

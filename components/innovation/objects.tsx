@@ -1,65 +1,8 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-
-export type Vec3 = [number, number, number];
-
-export function makeTexture(w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void) {
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  draw(canvas.getContext('2d')!);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
-  return texture;
-}
-
-export const FONT = 'Sora, Inter, system-ui, sans-serif';
-
-function roundRectShape(w: number, h: number, r: number) {
-  const s = new THREE.Shape();
-  const x = -w / 2;
-  const y = -h / 2;
-  s.moveTo(x + r, y);
-  s.lineTo(x + w - r, y);
-  s.quadraticCurveTo(x + w, y, x + w, y + r);
-  s.lineTo(x + w, y + h - r);
-  s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  s.lineTo(x + r, y + h);
-  s.quadraticCurveTo(x, y + h, x, y + h - r);
-  s.lineTo(x, y + r);
-  s.quadraticCurveTo(x, y, x + r, y);
-  return s;
-}
-
-export const RoundedSlab: React.FC<{
-  size: Vec3;
-  radius?: number;
-  position?: Vec3;
-  children: React.ReactNode;
-}> = ({ size, radius = 0.1, position, children }) => {
-  const [w, h, d] = size;
-  const geometry = useMemo(() => {
-    const g = new THREE.ExtrudeGeometry(roundRectShape(w, h, radius), {
-      depth: d,
-      bevelEnabled: true,
-      bevelSize: 0.02,
-      bevelThickness: 0.02,
-      bevelSegments: 3,
-      curveSegments: 8,
-    });
-    g.translate(0, 0, -d / 2);
-    return g;
-  }, [w, h, d, radius]);
-  useEffect(() => () => geometry.dispose(), [geometry]);
-  return (
-    <mesh geometry={geometry} position={position}>
-      {children}
-    </mesh>
-  );
-};
-
+import { drawStatusBar, Phone } from './devices';
+import { FONT, makeTexture, RoundedSlab, type Vec3 } from './shapes';
 
 /** Aviso flutuante que aparece e some em ciclo, ao lado do objeto principal. */
 export const Toast: React.FC<{
@@ -140,7 +83,10 @@ const ChatPhone: React.FC<{ lines: ChatLine[]; position: Vec3; rotationY?: numbe
     ctx.fillStyle = '#eef3ef';
     ctx.fillRect(0, 0, 512, 1024);
     ctx.fillStyle = '#065f46';
-    ctx.fillRect(0, 0, 512, 156);
+    ctx.fillRect(0, 0, 512, 176);
+    drawStatusBar(ctx, '#ffffff');
+    ctx.save();
+    ctx.translate(0, 22);
     ctx.fillStyle = '#34d399';
     ctx.beginPath();
     ctx.arc(76, 92, 36, 0, Math.PI * 2);
@@ -157,7 +103,9 @@ const ChatPhone: React.FC<{ lines: ChatLine[]; position: Vec3; rotationY?: numbe
     ctx.font = `500 26px ${FONT}`;
     ctx.fillText('atende 24 horas', 132, 124);
 
-    let y = 190;
+    ctx.restore();
+
+    let y = 206;
     ctx.font = `500 31px ${FONT}`;
     lines.slice(0, count).forEach((line) => {
       const rows: string[] = [];
@@ -193,15 +141,7 @@ const ChatPhone: React.FC<{ lines: ChatLine[]; position: Vec3; rotationY?: numbe
   });
 
   return (
-    <group position={position} rotation={[0, rotationY, 0]}>
-      <RoundedSlab size={[1.02, 2.02, 0.1]} radius={0.14}>
-        <meshStandardMaterial color="#0f172a" roughness={0.3} metalness={0.5} />
-      </RoundedSlab>
-      <mesh position={[0, 0, 0.075]}>
-        <planeGeometry args={[0.94, 1.88]} />
-        <meshBasicMaterial map={texture} toneMapped={false} />
-      </mesh>
-    </group>
+    <Phone map={texture} size={[1.03, 1.99]} position={position} rotation={[0, rotationY, 0]} />
   );
 };
 
