@@ -1048,7 +1048,7 @@ const GlobeApps: React.FC = () => {
 
   /** Céu de dia: claro nas bordas para se unir às seções vizinhas. */
   const sectionGradient =
-    'linear-gradient(180deg, #f8fafc 0%, #dcecfb 12%, #a9d3f7 32%, #7cbcf2 54%, #a5d2f7 76%, #e3f0fc 92%, #f8fafc 100%)';
+    'linear-gradient(180deg, #f8fafc 0%, #dcecfb 12%, #a9d3f7 32%, #7cbcf2 54%, #a5d2f7 76%, #e3f0fc 92%, #EEF2F7 100%)';
 
   return (
     <section

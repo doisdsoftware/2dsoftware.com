@@ -48,24 +48,24 @@ Ordem no `<main>`:
 1. **Hero** `#inicio` — palco 3D fixo que avança com o scroll. Primeiro a abertura (título, CTAs e as soluções em volta de telas reais, `components/innovation/showcase.tsx`; notebook e celular em `devices.tsx`, com as capturas de `assets/telas`), depois um capítulo por item de `constants/innovations.ts`, com o nome do sistema em destaque. A ordem segue `SHOTS` em `InnovationScene.tsx`. O mapa só aparece no City Explorer, como exemplo de solução para qualquer cliente (`components/innovation/terrain.tsx`: relevo real, Sentinel-2, casas e árvores de `cidade.bin`; rota ilustrativa em `rota.json`; jipe em `vehicles.tsx`). Manter o crédito Copernicus na tela do mapa
 2. **About** `#sobre` — história Mantiqueira, especialidades
 3. **GlobeApps** `#ecossistema` — globo Terra 3D + sprites dos apps
-4. **Products** `#produtos` — cards de `PRODUCTS` (links externos)
-5. **Portfolio** `#portfolio` — “Nossos parceiros”, passa para os lados com o scroll (`PROJECTS` em `constants/portfolio.ts`)
-6. **Systems** `#sistemas` — PDV e AgendaGuia, com os estabelecimentos que usam em texto menor (`constants/systems.ts`)
-7. **SitesSection** `#sites`
-8. **Features** `#vantagens`
-9. **TechSection** `#tecnologia`
-10. **Footer**
+4. **Portfolio** `#portfolio` — “Nossos parceiros”, passa para os lados com o scroll (`PROJECTS` em `constants/portfolio.ts`)
+5. **Systems** `#sistemas` — PDV e AgendaGuia, com os estabelecimentos que usam em texto menor (`constants/systems.ts`)
+6. **SitesSection** `#sites`
+7. **Features** `#vantagens`
+8. **TechSection** `#tecnologia`
+9. **Footer**
 
 O wrapper da página usa `overflow-x-clip`. Não trocar por `overflow-x-hidden`: isso desliga o `sticky` da abertura e dos parceiros.
 
 **Fora do main:** `ConsentGate` e `Navbar` (fixo, transparente sobre a abertura escura).
 
 ## Navegação
-- `NAV_ITEMS` (navbar): Sobre, Globo, Produtos, Parceiros, Sistemas, Sites, Vantagens — **sem** Tecnologia
+- `NAV_ITEMS` (navbar): Sobre, Globo, Parceiros, Sistemas, Sites, Vantagens — **sem** Tecnologia
 - `footerNav` inclui também **Tecnologia** `#tecnologia`
+- Os produtos ficam na abertura; `#destaque-<id>` leva a cada um. Não há seção Produtos separada
 - Âncoras: `handleInternalHashClick` + `scroll-margin-top` em `index.css`
 
-## Produtos (`constants.tsx` → globo + cards)
+## Produtos (`constants.tsx` → globo)
 | id | título | URL produção |
 |----|--------|----------------|
 | fidelidade | PDV | `https://pdvonline.2dsoftware.com.br/login` |

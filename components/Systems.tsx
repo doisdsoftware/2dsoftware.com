@@ -2,7 +2,6 @@ import React from 'react';
 import { ArrowRight, Check, MessageCircle } from 'lucide-react';
 import { LEGAL } from '../constants/legal';
 import { SYSTEMS, type SystemCase } from '../constants/systems';
-import { selectProduct } from '../utils/productNav';
 import { handleInternalHashClick } from '../utils/scrollToHash';
 import Reveal from './Reveal';
 
@@ -74,14 +73,11 @@ const Systems: React.FC = () => (
                       Quero o {system.name}
                     </a>
                     <a
-                      href="#produtos"
-                      onClick={(e) => {
-                        selectProduct(system.id);
-                        handleInternalHashClick(e, '#produtos');
-                      }}
+                      href={`#destaque-${system.id}`}
+                      onClick={(e) => handleInternalHashClick(e, `#destaque-${system.id}`)}
                       className="pressable group inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/35 px-5 text-sm font-bold text-white hover:bg-white/10"
                     >
-                      Ver detalhes
+                      Ver na abertura
                       <ArrowRight className="cta-arrow h-4 w-4" aria-hidden />
                     </a>
                   </div>

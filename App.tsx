@@ -3,7 +3,6 @@ import React, { useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
-import Products from './components/Products';
 import Features from './components/Features';
 import TechSection from './components/TechSection';
 import GlobeSection from './components/GlobeSection';
@@ -59,7 +58,6 @@ const App: React.FC = () => {
           <Hero />
           <About />
           <GlobeSection />
-          <Products />
           <Portfolio />
           <Systems />
           <SitesSection />

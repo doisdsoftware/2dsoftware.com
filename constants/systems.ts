@@ -2,7 +2,7 @@ import pdvArt from '../assets/sistemas/pdv.webp';
 import agendaArt from '../assets/sistemas/agendaguia.webp';
 
 export type SystemCase = {
-  /** Mesmo id de PRODUCTS */
+  /** Mesmo id de INNOVATIONS: o botão leva ao destaque na abertura. */
   id: string;
   name: string;
   title: string;
@@ -19,7 +19,7 @@ export type SystemCase = {
 
 export const SYSTEMS: SystemCase[] = [
   {
-    id: 'fidelidade',
+    id: 'pdv',
     name: 'PDV',
     title: 'Venda, emita nota e atenda online',
     body: 'Um ponto de venda completo para o seu comércio, tudo em um só sistema.',

@@ -19,7 +19,6 @@ import { NavItem, Product, Feature } from './types';
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Sobre', href: '#sobre' },
   { label: 'Globo', href: '#ecossistema' },
-  { label: 'Produtos', href: '#produtos' },
   { label: 'Parceiros', href: '#portfolio' },
   { label: 'Sistemas', href: '#sistemas' },
   { label: 'Sites', href: '#sites' },

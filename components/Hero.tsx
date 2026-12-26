@@ -36,6 +36,8 @@ class SceneBoundary extends React.Component<{ children: React.ReactNode }, { fai
 
 /** A abertura mais um capítulo para cada sistema. */
 const COUNT = INNOVATIONS.length + 1;
+/** Scroll de cada capítulo, em % da altura da tela. */
+const CHAPTER = 80;
 const NAV = INNOVATIONS.map(({ id, name }) => ({ id, label: name }));
 
 /** Logo e cor do fundo de cada sistema. */
@@ -78,8 +80,19 @@ const Hero: React.FC = () => {
       aria-label="Apresentação"
       data-stage
       className="relative"
-      style={{ height: `${100 + (COUNT - 1) * 80}svh`, padding: 0 }}
+      style={{ height: `${100 + (COUNT - 1) * CHAPTER}svh`, padding: 0 }}
     >
+      {/* Âncoras dos capítulos: `#destaque-pdv` leva direto ao PDV. */}
+      {INNOVATIONS.map((item, i) => (
+        <span
+          key={item.id}
+          id={`destaque-${item.id}`}
+          data-stage
+          className="pointer-events-none absolute"
+          style={{ top: `${(i + 1) * CHAPTER}svh` }}
+          aria-hidden
+        />
+      ))}
       <div className="hero sticky top-0 isolate h-[100svh] overflow-hidden">
         <div
           className="hero-tone pointer-events-none absolute inset-0"
