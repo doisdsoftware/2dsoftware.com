@@ -1,22 +1,17 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { PROJECTS } from '../constants/portfolio';
-import { prefersReducedMotion } from '../utils/motion';
 import { scrollToHash } from '../utils/scrollToHash';
 import { useChapterGesture } from '../utils/useChapterGesture';
 import { useScrollChapters } from '../utils/useScrollChapters';
+import { useStageProgress } from '../utils/useStageProgress';
 import BrowserFrame, { PhoneFrame } from './BrowserFrame';
-import ChapterNav from './ChapterNav';
+import ChapterNav, { ChapterRail } from './ChapterNav';
 
 const NAV = PROJECTS.map(({ id, name }) => ({ id, label: name }));
 
-const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
-
-/** Descansa em cada parceiro e desliza no meio do trecho. */
-function rest(p: number) {
-  const i = Math.floor(p);
-  return i + ease(Math.min(1, Math.max(0, (p - i - 0.18) / 0.64)));
-}
+/** Scroll de cada parceiro, em % da altura da tela. */
+const CHAPTER = 85;
 
 const Portfolio: React.FC = () => {
   const ref = useRef<HTMLElement | null>(null);
@@ -29,35 +24,7 @@ const Portfolio: React.FC = () => {
     else goTo(index + 1);
   };
 
-  // O deslocamento lateral vive em --p e só é calculado com a seção na tela.
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const still = prefersReducedMotion();
-    let frame = 0;
-    let last = 0;
-    let p = rest(progress.current);
-    const tick = (now: number) => {
-      const dt = Math.min(0.1, (now - last) / 1000);
-      last = now;
-      const goal = still ? Math.round(progress.current) : rest(progress.current);
-      p = still || Math.abs(goal - p) < 0.0005 ? goal : p + (goal - p) * (1 - Math.exp(-9 * dt));
-      stage.current?.style.setProperty('--p', p.toFixed(4));
-      frame = requestAnimationFrame(tick);
-    };
-    const io = new IntersectionObserver(([e]) => {
-      cancelAnimationFrame(frame);
-      if (e.isIntersecting) {
-        last = performance.now();
-        frame = requestAnimationFrame(tick);
-      }
-    });
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(frame);
-    };
-  }, [progress]);
+  useStageProgress(ref, stage, progress);
 
   return (
     <section
@@ -66,19 +33,21 @@ const Portfolio: React.FC = () => {
       aria-label="Nossos parceiros"
       data-stage
       className="relative bg-mist-deep"
-      style={{ height: `${100 + (PROJECTS.length - 1) * 85}svh`, padding: 0 }}
+      style={{ height: `calc(100lvh + ${(PROJECTS.length - 1) * CHAPTER}svh)`, padding: 0 }}
     >
+      {/* O palco cobre a tela toda (lvh); o conteúdo cabe na área sempre visível (svh). */}
       <div
         ref={stage}
-        className="partners sticky top-0 flex h-[100svh] flex-col overflow-hidden pb-5 pt-[4.75rem] lg:pb-8 lg:pt-24"
+        className="partners sticky top-0 h-[100lvh] overflow-hidden"
         style={{ touchAction: 'pan-y' }}
         onTouchStart={gesture.onTouchStart}
         onTouchEnd={gesture.onTouchEnd}
         onTouchCancel={gesture.onTouchCancel}
       >
+        <div className="relative flex h-[100svh] flex-col pb-4 pt-[4.5rem] lg:pb-8 lg:pt-24">
         <div className="container mx-auto flex items-center justify-between gap-3 px-4 sm:px-6">
           <h2 className="mb-0 whitespace-nowrap text-[1.45rem] min-[380px]:text-[1.65rem] font-bold text-ink sm:text-4xl md:text-5xl">Nossos parceiros</h2>
-          <div className="flex shrink-0 gap-2">
+          <div className="hidden shrink-0 gap-2 lg:flex">
             <button
               type="button"
               aria-label="Parceiro anterior"
@@ -100,7 +69,7 @@ const Portfolio: React.FC = () => {
           </div>
         </div>
 
-        <div className="relative min-h-0 flex-1">
+        <div className="partner-deck relative min-h-0 flex-1">
           {PROJECTS.map((project, i) => {
             const on = i === index;
             return (
@@ -123,11 +92,13 @@ const Portfolio: React.FC = () => {
                       domain={project.domain}
                       src={project.desktop}
                       alt={`Página inicial do site ${project.name}`}
+                      eager={i <= index + 1}
                     />
                     {project.mobile && (
                       <PhoneFrame
                         src={project.mobile}
                         alt={`${project.name} no celular`}
+                        eager={i <= index + 1}
                         className="partner-phone absolute -bottom-4 right-3 w-[21%] sm:right-6"
                       />
                     )}
@@ -164,7 +135,8 @@ const Portfolio: React.FC = () => {
           })}
         </div>
 
-        <div className="container mx-auto px-4 pt-2 sm:px-6">
+        <ChapterRail items={NAV} index={index} onSelect={goTo} />
+        <div className="container mx-auto hidden px-4 pt-2 sm:px-6 lg:block">
           <button
             type="button"
             onClick={advance}
@@ -176,14 +148,12 @@ const Portfolio: React.FC = () => {
             <span className="text-[12px] font-semibold leading-tight text-ink">
               {last ? 'Continue para baixo' : 'Role para baixo'}
               <span className="block font-medium text-slate-500">
-                {last ? 'Tem mais conteúdo abaixo' : 'Tem mais abaixo · arraste para o lado'}
+                {last ? 'Tem mais conteúdo abaixo' : `Próximo: ${PROJECTS[index + 1].name}`}
               </span>
             </span>
           </button>
-          <p className="mb-1 text-center text-[11px] font-semibold tracking-wide text-slate-600 lg:hidden">
-            {PROJECTS[index].name}
-          </p>
-          <ChapterNav items={NAV} index={index} onSelect={goTo} />
+          <ChapterNav items={NAV} index={index} onSelect={goTo} className="flex" />
+        </div>
         </div>
       </div>
     </section>

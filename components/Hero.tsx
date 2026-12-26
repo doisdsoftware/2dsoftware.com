@@ -5,7 +5,8 @@ import { LEGAL } from '../constants/legal';
 import { handleInternalHashClick, scrollToHash } from '../utils/scrollToHash';
 import { useChapterGesture } from '../utils/useChapterGesture';
 import { useScrollChapters } from '../utils/useScrollChapters';
-import ChapterNav from './ChapterNav';
+import { useStageProgress } from '../utils/useStageProgress';
+import ChapterNav, { ChapterRail } from './ChapterNav';
 import logoPdv from '../logo/Logo app fidelidade.png';
 import logoAgenda from '../logo/agendaguia.webp';
 import logoDelivery from '../logo/delivery.webp';
@@ -55,6 +56,8 @@ const chapterState = (i: number, index: number) => (i === index ? 'on' : i < ind
 const Hero: React.FC = () => {
   const ref = useRef<HTMLElement | null>(null);
   const { progress, chapter, index, goTo } = useScrollChapters(ref, COUNT);
+  const stage = useRef<HTMLDivElement | null>(null);
+  useStageProgress(ref, stage, progress);
   const gesture = useChapterGesture(ref, index, goTo);
   const [start, setStart] = useState(false);
   const [ready, setReady] = useState(false);
@@ -87,7 +90,7 @@ const Hero: React.FC = () => {
       aria-label="Apresentação"
       data-stage
       className="relative"
-      style={{ height: `${100 + (COUNT - 1) * CHAPTER}svh`, padding: 0 }}
+      style={{ height: `calc(100lvh + ${(COUNT - 1) * CHAPTER}svh)`, padding: 0 }}
     >
       {/* Âncoras dos capítulos: `#destaque-pdv` leva direto ao PDV. */}
       {INNOVATIONS.map((item, i) => (
@@ -100,13 +103,16 @@ const Hero: React.FC = () => {
           aria-hidden
         />
       ))}
+      {/* O palco cobre a tela toda (lvh); o conteúdo cabe na área sempre visível (svh). */}
       <div
-        className="hero sticky top-0 isolate h-[100svh] overflow-hidden"
+        ref={stage}
+        className="hero sticky top-0 isolate h-[100lvh] overflow-hidden"
         style={{ touchAction: 'pan-y' }}
         onTouchStart={gesture.onTouchStart}
         onTouchEnd={gesture.onTouchEnd}
         onTouchCancel={gesture.onTouchCancel}
       >
+        <div className="relative h-[100svh]">
         <div
           className="hero-tone pointer-events-none absolute inset-0"
           style={{ backgroundColor: intro ? '#1d4ed8' : BRAND[INNOVATIONS[index - 1].id].tone }}
@@ -124,11 +130,14 @@ const Hero: React.FC = () => {
         <div className="hero-shade hero-shade-intro pointer-events-none absolute inset-0" data-on={intro} aria-hidden />
         <div className="hero-shade hero-shade-chapter pointer-events-none absolute inset-0" data-on={!intro} aria-hidden />
 
+        <ChapterRail items={NAV} index={index - 1} onSelect={(i) => goTo(i + 1)} dark />
+
         <div className="container pointer-events-none relative mx-auto h-full px-4 pb-6 pt-[4.6rem] sm:px-6 lg:pb-0 lg:pt-20">
-          <div className="grid h-full pb-[8.25rem] lg:pb-16">
+          <div className="grid h-full pb-8 lg:pb-16">
             <div
               className="innovation-copy max-w-xl self-end lg:max-w-[27rem] xl:max-w-xl [grid-area:1/1] lg:self-center"
               data-state={chapterState(0, index)}
+              style={{ '--i': 0 } as React.CSSProperties}
               aria-hidden={!intro}
             >
               <h1 className="hero-title mb-2 text-[1.85rem] font-extrabold leading-[1.04] text-white sm:text-5xl lg:mb-5 lg:text-[3.9rem] xl:text-[4.6rem]">
@@ -174,6 +183,7 @@ const Hero: React.FC = () => {
                   key={item.id}
                   className="innovation-copy max-w-[29rem] self-end [grid-area:1/1] lg:self-center"
                   data-state={chapterState(i + 1, index)}
+                  style={{ '--i': i + 1 } as React.CSSProperties}
                   aria-hidden={!on}
                 >
                   <h2 className="mb-1.5 flex items-center gap-2.5 text-[1.55rem] font-extrabold leading-none text-white sm:gap-4 sm:text-5xl lg:mb-5 lg:text-[4rem] xl:text-[4.6rem]">
@@ -213,7 +223,7 @@ const Hero: React.FC = () => {
             <button
               type="button"
               onClick={advance}
-              className="hero-scroll pointer-events-auto mx-auto mb-1 flex min-h-[40px] items-center gap-2 rounded-full px-3 text-left"
+              className="hero-scroll pointer-events-auto mx-auto mb-1 hidden min-h-[40px] lg:flex items-center gap-2 rounded-full px-3 text-left"
             >
               <span className="scroll-cue flex h-7 w-7 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white">
                 <ChevronDown className="h-4 w-4" aria-hidden />
@@ -221,24 +231,22 @@ const Hero: React.FC = () => {
               <span className="text-[12px] font-semibold leading-tight text-white">
                 {last ? 'Continue para baixo' : 'Role para baixo'}
                 <span className="block font-medium text-slate-300">
-                  {last ? 'Tem mais conteúdo abaixo' : 'Tem mais abaixo · arraste para o lado'}
+                  {last ? 'Tem mais conteúdo abaixo' : `Próximo: ${INNOVATIONS[index].name}`}
                 </span>
               </span>
             </button>
-            <p className="mb-1 text-center text-[11px] font-semibold tracking-wide text-white/80 lg:hidden">
-              {intro ? 'Abertura' : INNOVATIONS[index - 1].name}
-            </p>
             <ChapterNav
               items={NAV}
               index={index - 1}
               onSelect={(i) => goTo(i + 1)}
               dark
-              className="pointer-events-auto"
+              className="pointer-events-auto hidden lg:flex"
             />
-            <p className="mb-0 mt-1 min-h-[1.4em] text-[10px] leading-snug text-slate-400 lg:mt-3 lg:text-[11px]">
+            <p className="mb-0 mt-1 min-h-[2.75em] lg:min-h-[1.4em] text-[10px] leading-snug text-slate-400 lg:mt-3 lg:text-[11px]">
               {INNOVATIONS[index - 1]?.id === 'explorer' && 'Relevo e imagem de satélite reais. Contém dados Copernicus Sentinel 2026 modificados.'}
             </p>
           </div>
+        </div>
         </div>
       </div>
     </section>

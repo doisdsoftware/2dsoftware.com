@@ -619,6 +619,25 @@ p { margin-bottom: 1rem; color: var(--ink-muted); }
   }
 }
 
+/* Celular: o texto anda com o dedo. --p é a posição do scroll e --i a do capítulo. */
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .innovation-copy,
+  .innovation-copy[data-state] {
+    --d: calc(var(--i) - var(--p, 0));
+    opacity: calc(1 - 2.2 * max(var(--d), -1 * var(--d)));
+    /* Sai subindo; entra de perto, para não cobrir o aviso de rolagem. */
+    transform: translate3d(0, calc(max(var(--d), 0) * 14svh + min(var(--d), 0) * 42svh), 0);
+    transition: none;
+    will-change: transform, opacity;
+  }
+}
+
+@media (min-height: 740px) and (max-width: 639px) {
+  .innovation-body {
+    -webkit-line-clamp: 4;
+  }
+}
+
 /* Parceiros: --p é a posição do scroll e --i a do parceiro */
 .partner {
   --d: calc(var(--i) - var(--p, 0));
@@ -636,6 +655,33 @@ p { margin-bottom: 1rem; color: var(--ink-muted); }
 
 .partner-text {
   transform: translateX(calc(var(--d) * 10%));
+}
+
+/* Celular: os parceiros sobem junto com o scroll, em vez de passar de lado. */
+@media (max-width: 1023px) {
+  .partner-deck {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  }
+
+  .partner {
+    --a: max(var(--d), -1 * var(--d));
+    opacity: calc(1 - 1.1 * var(--a));
+    transform: translate3d(0, calc(var(--d) * 100%), 0);
+  }
+
+  .partner-frame {
+    transform: perspective(900px) rotateX(calc(var(--d) * -38deg)) scale(calc(1 - 0.16 * var(--a)));
+  }
+
+  .partner-phone {
+    transform: translateY(calc(var(--d) * 70%));
+  }
+
+  .partner-text {
+    transform: translateY(calc(var(--d) * 24%));
+  }
 }
 
 /* Telas baixas: a lista sai para o resto caber */
@@ -696,7 +742,7 @@ p { margin-bottom: 1rem; color: var(--ink-muted); }
 
 /* Abertura: fundo escuro com a cor de cada sistema */
 .hero {
-  background: linear-gradient(180deg, #071130 0%, #0a1a40 55%, #050d24 100%);
+  background: linear-gradient(180deg, #071130 0%, #0a1a40 55svh, #050d24 100svh);
 }
 
 .hero-tone {
