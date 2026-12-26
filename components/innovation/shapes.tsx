@@ -21,6 +21,14 @@ export function makeTexture(w: number, h: number, draw: (ctx: CanvasRenderingCon
   return texture;
 }
 
+/** Lê a textura um pouco mais nítida que o padrão: letras pequenas não borram quando a tela do objeto fica reduzida. */
+export const crisp = (shader: { fragmentShader: string }) => {
+  shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <map_fragment>',
+    THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, vMapUv, -0.75 )')
+  );
+};
+
 export const FONT = 'Sora, Inter, system-ui, sans-serif';
 
 export function roundRectShape(w: number, h: number, r: number) {

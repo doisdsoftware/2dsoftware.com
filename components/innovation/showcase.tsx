@@ -11,7 +11,7 @@ import amePhone from '../../assets/telas/ame-campos-celular.webp';
 import patinhasPhone from '../../assets/telas/patinhas-celular.webp';
 import { drawStatusBar, Laptop, Phone } from './devices';
 import { Toast } from './objects';
-import { FONT, makeTexture, type Vec3 } from './shapes';
+import { crisp, FONT, makeTexture, type Vec3 } from './shapes';
 import { Scooter } from './vehicles';
 
 /** Mesma ordem nas duas telas: o projeto aparece no notebook e no celular ao mesmo tempo. */
@@ -87,7 +87,7 @@ const ServiceCard: React.FC<(typeof SERVICES)[number] & { order: number; still: 
     <group ref={ref} position={position}>
       <mesh renderOrder={15}>
         <planeGeometry args={[0.4 * w, 0.4]} />
-        <meshBasicMaterial map={map} transparent toneMapped={false} />
+        <meshBasicMaterial map={map} onBeforeCompile={crisp} transparent toneMapped={false} />
       </mesh>
     </group>
   );

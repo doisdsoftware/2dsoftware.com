@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -11,14 +11,14 @@ import { DeliveryKit, Solutions } from './innovation/showcase';
 import { at, Mist, Terrain, Town, useRelief, type Relief, type TerrainUniforms } from './innovation/terrain';
 import { Jeep } from './innovation/vehicles';
 
-/** Enquadramento da abertura e de cada capítulo, na ordem de INNOVATIONS. `narrow` é o recuo em telas estreitas. */
-const SHOTS: { pos: Vec3; target: Vec3; narrow: number }[] = [
-  { pos: [-1.5, 4.6, 8.0], target: [0.35, 3.45, 0], narrow: 0.75 }, // abertura
-  { pos: [-2.2, 7.6, 11.2], target: [1.1, 0.8, -0.3], narrow: 1.0 }, // City Explorer
-  { pos: [4.2, 4.6, 6.6], target: [1.5, 3.1, -0.3], narrow: 1.0 }, // PDV
-  { pos: [-1.5, 4.8, 7.2], target: [0.95, 3.1, -0.3], narrow: 1.0 }, // AgendaGuia
-  { pos: [2.6, 4.5, 6.9], target: [0.55, 3.0, 0], narrow: 0.95 }, // Delivery
-  { pos: [0.4, 5.1, 7.4], target: [0.2, 3.4, 0.4], narrow: 0.95 }, // Contas
+/** Enquadramento da abertura e de cada capítulo, na ordem de INNOVATIONS. `narrow` é o recuo em telas estreitas e `zoom`, a ampliação no celular em pé. */
+const SHOTS: { pos: Vec3; target: Vec3; narrow: number; zoom: number }[] = [
+  { pos: [-1.5, 4.6, 8.0], target: [0.35, 3.45, 0], narrow: 0.75, zoom: 1.07 }, // abertura
+  { pos: [-2.2, 7.6, 11.2], target: [1.1, 0.8, -0.3], narrow: 1.0, zoom: 1 }, // City Explorer
+  { pos: [4.2, 4.6, 6.6], target: [1.5, 3.1, -0.3], narrow: 1.0, zoom: 1.3 }, // PDV
+  { pos: [-1.5, 4.8, 7.2], target: [0.95, 3.1, -0.3], narrow: 1.0, zoom: 1.35 }, // AgendaGuia
+  { pos: [2.6, 4.5, 6.9], target: [0.55, 3.0, 0], narrow: 0.95, zoom: 1.12 }, // Delivery
+  { pos: [0.4, 5.1, 7.4], target: [0.2, 3.4, 0.4], narrow: 0.95, zoom: 1.25 }, // Contas
 ];
 
 const INTRO = 0;
@@ -426,6 +426,11 @@ const Studio: React.FC = () => {
   return null;
 };
 
+/** Segundos na vista geral antes do primeiro ciclo, duração do ciclo e quanto a câmera se aproxima (1 = colada no jipe). */
+const MAP_HOLD = 3;
+const MAP_LOOP = 16;
+const MAP_CLOSER = 0.36;
+
 const aspectOf = (size: { width: number; height: number }) => size.width / size.height;
 
 const Rig: React.FC<{
@@ -490,23 +495,25 @@ const Rig: React.FC<{
       pos.sub(look);
       const pull = THREE.MathUtils.lerp(a.narrow, b.narrow, t);
       // No mapa do celular, a câmera chega perto para o relevo ocupar a tela.
-      const narrowScale = 1 + (1 - aspect) * pull;
+      const narrowScale = (1 + (1 - aspect) * pull) / THREE.MathUtils.lerp(a.zoom, b.zoom, t);
       pos.multiplyScalar(THREE.MathUtils.lerp(narrowScale, 0.96, mapZoom));
       if (mapZoom < 0.98) {
-        if (tight) pos.multiplyScalar(1.48 - 0.28 * Math.min(1, s.p));
-        else if (short) pos.multiplyScalar(1.3 - 0.3 * Math.min(1, s.p));
+        if (tight) pos.multiplyScalar(1.34 - 0.2 * Math.min(1, s.p));
+        else if (short) pos.multiplyScalar(1.16 - 0.16 * Math.min(1, s.p));
       }
       pos.add(look);
     }
 
     if (wide && aspect < 1.55) pos.sub(look).multiplyScalar(1.55 / aspect).add(look);
 
-    // No mapa: primeiro a vista geral, depois a câmera desce e acompanha o jipe.
+    // No mapa: vista geral, uma aproximação leve na direção do jipe e a volta, em ciclo. Nunca chega perto dele.
     s.wait = near.current > 0.9 ? s.wait + dt : 0;
-    s.chase = still ? 0 : THREE.MathUtils.damp(s.chase, s.wait > 4.5 ? 1 : 0, s.wait > 4.5 ? 0.9 : 5, dt);
+    const loop = Math.max(0, s.wait - MAP_HOLD) / MAP_LOOP;
+    const closer = MAP_CLOSER * (0.5 - 0.5 * Math.cos(loop * Math.PI * 2));
+    s.chase = still ? 0 : THREE.MathUtils.damp(s.chase, closer, 5, dt);
     if (s.chase === 0 || car.lengthSq() === 0) car.copy(follow);
     car.lerp(follow, 1 - Math.exp(-3 * dt));
-    const c = THREE.MathUtils.smoothstep(s.chase, 0, 1);
+    const c = s.chase;
     if (c > 0.001) {
       const turn = -0.45 + Math.sin(clock.elapsedTime * 0.09) * 0.35;
       const far = aspect < 1 ? 1.05 : 1;
@@ -527,8 +534,8 @@ const Rig: React.FC<{
     }
     // Abre espaço para o texto: à esquerda no computador; no celular, a cena fica acima do texto.
     const { width: w, height: h } = size;
-    const introShift = aspect < 1 ? (tight ? 0.28 : short ? 0.2 : 0.16) : -0.22;
-    const chapterShift = THREE.MathUtils.lerp(introShift, 0.18, THREE.MathUtils.smootherstep(s.p, 0.15, 0.85));
+    const introShift = aspect < 1 ? (tight ? 0.24 : short ? 0.17 : 0.13) : -0.22;
+    const chapterShift = THREE.MathUtils.lerp(introShift, aspect < 1 ? 0.14 : 0.18, THREE.MathUtils.smootherstep(s.p, 0.15, 0.85));
     // Sobe o mapa para o relevo ficar acima do título do capítulo.
     const shift = THREE.MathUtils.lerp(chapterShift, 0.17, mapZoom);
     const cam = camera as THREE.PerspectiveCamera;
@@ -540,6 +547,26 @@ const Rig: React.FC<{
     cam.setViewOffset(w, h, wide ? -w * 0.18 : 0, wide ? 0 : h * shift, w, h);
     camera.position.copy(pos.add(look));
     camera.lookAt(look);
+  });
+  return null;
+};
+
+/** Avisa quando a maior parte dos quadros recentes está lenta. */
+const SpeedGuard: React.FC<{ onSlow: () => void }> = ({ onSlow }) => {
+  const s = useRef({ warm: 0, frames: 0, slow: 0 });
+  useFrame((_, delta) => {
+    const w = s.current;
+    // Ignora o carregamento e as pausas da aba.
+    if (delta > 0.25 || (w.warm += delta) < 3) return;
+    w.frames++;
+    if (delta > 0.03) w.slow++;
+    if (w.frames < 60) return;
+    if (w.slow > 40) {
+      onSlow();
+      w.warm = 2;
+    }
+    w.frames = 0;
+    w.slow = 0;
   });
   return null;
 };
@@ -586,8 +613,9 @@ const InnovationScene: React.FC<SceneProps & { active: boolean; onReady: () => v
   const still = useMemo(prefersReducedMotion, []);
   const near = useRef(0);
   const scroll = useRef(0);
-  // No celular, menos pixels para o scroll não engasgar.
-  const maxDpr = useMemo(() => (window.matchMedia('(max-width: 1023px)').matches ? 2 : 2.5), []);
+  // Equilíbrio entre nitidez e leveza; desce até 2x se o aparelho não acompanhar.
+  const [maxDpr, setMaxDpr] = useState(2.5);
+  const onSlow = useCallback(() => setMaxDpr((d) => Math.max(2, d - 0.25)), []);
   const ground = useRef<Relief | null>(null);
   const follow = useMemo(() => new THREE.Vector3(), []);
   // O mapa é a parte mais pesada: só carrega depois que a abertura está na tela.
@@ -607,6 +635,7 @@ const InnovationScene: React.FC<SceneProps & { active: boolean; onReady: () => v
       style={{ touchAction: 'pan-y' }}
     >
       <Studio />
+      <SpeedGuard onSlow={onSlow} />
       <directionalLight position={[-6, 9, 5]} intensity={1.6} color="#fff1d6" />
       <Rig progress={progress} scroll={scroll} near={near} follow={follow} ground={ground} still={still} />
       <Floor near={near} still={still} />

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { drawStatusBar, Phone } from './devices';
-import { FONT, makeTexture, RoundedSlab, type Vec3 } from './shapes';
+import { crisp, FONT, makeTexture, RoundedSlab, type Vec3 } from './shapes';
 
 /** Aviso flutuante que aparece e some em ciclo, ao lado do objeto principal. */
 export const Toast: React.FC<{
@@ -58,7 +58,7 @@ export const Toast: React.FC<{
     <group ref={ref}>
       <mesh renderOrder={20}>
         <planeGeometry args={[1.5, 0.433]} />
-        <meshBasicMaterial map={face} transparent toneMapped={false} depthWrite={false} />
+        <meshBasicMaterial map={face} onBeforeCompile={crisp} transparent toneMapped={false} depthWrite={false} />
       </mesh>
     </group>
   );
@@ -154,7 +154,7 @@ const AGENDA_CHAT: ChatLine[] = [
 ];
 
 const PDV_CHAT: ChatLine[] = [
-  { from: 'cliente', text: 'Vocês têm chope para sábado?' },
+  { from: 'cliente', text: 'Vocês têm chopp para sábado?' },
   { from: 'agente', text: 'Temos barril de 30 L em estoque. Agendo a retirada?' },
   { from: 'cliente', text: 'Sim, às 10h.' },
   { from: 'agente', text: 'Agendado para sábado, às 10h.' },
@@ -275,14 +275,14 @@ export const PosTerminal: React.FC<{ still: boolean }> = ({ still }) => {
     <group>
       <mesh ref={receipt} position={[0.62, 1.2, -0.05]}>
         <planeGeometry args={[0.7, 1.05]} />
-        <meshBasicMaterial map={paper} side={THREE.DoubleSide} toneMapped={false} />
+        <meshBasicMaterial map={paper} onBeforeCompile={crisp} side={THREE.DoubleSide} toneMapped={false} />
       </mesh>
       <RoundedSlab size={[2.4, 1.65, 0.14]} radius={0.13}>
         <meshStandardMaterial color="#e2e8f0" roughness={0.35} metalness={0.25} />
       </RoundedSlab>
       <mesh position={[0, 0, 0.1]}>
         <planeGeometry args={[2.18, 1.43]} />
-        <meshBasicMaterial map={screen} toneMapped={false} />
+        <meshBasicMaterial map={screen} onBeforeCompile={crisp} toneMapped={false} />
       </mesh>
       <mesh position={[0, -1.0, -0.1]}>
         <cylinderGeometry args={[0.13, 0.17, 0.5, 20]} />

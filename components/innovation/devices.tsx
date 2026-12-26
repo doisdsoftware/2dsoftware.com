@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useLoader, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { FONT, makeTexture, RoundedSlab, roundRectShape, type Vec3 } from './shapes';
+import { crisp, FONT, makeTexture, RoundedSlab, roundRectShape, type Vec3 } from './shapes';
 
 /** Segundos em que cada projeto fica na tela, já com a troca. */
 const SLIDE = 2.8;
@@ -54,7 +54,7 @@ export const Slideshow: React.FC<{
         uniform sampler2D a, b; uniform float k; varying vec2 vUv;
         void main() {
           float w = smoothstep(0.0, 0.18, k * 1.18 - vUv.x);
-          vec3 c = mix(texture2D(a, vUv + vec2(k * 0.06, 0.0)).rgb, texture2D(b, vUv).rgb, w);
+          vec3 c = mix(texture2D(a, vUv + vec2(k * 0.06, 0.0), -0.75).rgb, texture2D(b, vUv, -0.75).rgb, w);
           // Brilho de vidro, bem leve, na diagonal.
           c += 0.05 * smoothstep(0.35, 0.0, abs(vUv.x + vUv.y * 0.5 - 1.15));
           gl_FragColor = vec4(c, 1.0);
@@ -262,7 +262,7 @@ export const Phone: React.FC<{
           <Slideshow images={images} size={screen} radius={0.125} still={still} delay={0.12} />
         ) : (
           <RoundedPlane size={screen} radius={0.125}>
-            <meshBasicMaterial map={map} toneMapped={false} />
+            <meshBasicMaterial map={map} onBeforeCompile={crisp} toneMapped={false} />
           </RoundedPlane>
         )}
       </group>

@@ -36,7 +36,7 @@ export const SYSTEMS: SystemCase[] = [
     agentBody:
       'Integrado à Meta e moldado para cada estabelecimento. Ele conversa, verifica o sistema e agenda sozinho, 24 horas por dia.',
     chat: [
-      { from: 'cliente', text: 'Vocês têm chope para sábado?' },
+      { from: 'cliente', text: 'Vocês têm chopp para sábado?' },
       { from: 'agente', text: 'Temos barril de 30 L em estoque. Agendo a retirada?' },
       { from: 'cliente', text: 'Sim, às 10h.' },
       { from: 'agente', text: 'Agendado para sábado, às 10h.' },

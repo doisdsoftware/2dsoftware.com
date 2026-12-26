@@ -104,7 +104,7 @@ export const Terrain: React.FC<{ height: Relief; uniforms: TerrainUniforms }> = 
           varying vec3 vPos;
           varying float vDepth;
           void main() {
-            vec3 c = texture2D(uMap, vUv).rgb;
+            vec3 c = texture2D(uMap, vUv, -0.5).rgb;
             // Sombra leve de nuvens passando.
             vec2 q = vPos.xz * 0.42 + vec2(uTime * 0.035, uTime * 0.012);
             float cloud = sin(q.x + sin(q.y * 1.7)) * sin(q.y * 1.3 + sin(q.x * 1.1));
@@ -207,9 +207,14 @@ export const Town: React.FC<{ height: Relief; uniforms: TerrainUniforms }> = ({ 
       mesh.frustumCulled = false;
       return mesh;
     };
-    const ids = (n: number) => Array.from({ length: Math.floor(n / step) }, (_, i) => i * step);
-    const houseIds = ids(houses.length / 2);
-    const treeIds = ids(trees.length / 2);
+    // Fora da faixa em que o relevo some na névoa, senão ficariam flutuando.
+    const inside = (v: number) => v > 0.14 && v < 0.86;
+    const ids = (list: Float32Array) =>
+      Array.from({ length: Math.floor(list.length / 2 / step) }, (_, i) => i * step).filter(
+        (i) => inside(list[i * 2]) && inside(list[i * 2 + 1])
+      );
+    const houseIds = ids(houses);
+    const treeIds = ids(trees);
     const pines = treeIds.filter((i) => rand(i + 9) > 0.35);
     const araucarias = treeIds.filter((i) => rand(i + 9) <= 0.35);
     const houseSize = (i: number) => 0.026 + rand(i + 3) * 0.018;
