@@ -6,20 +6,22 @@ import { prefersReducedMotion } from '../utils/motion';
 import { CalendarBoard, FinanceClock, FONT, makeTexture, PosTerminal, type Vec3 } from './innovation/objects';
 import { at, Mist, Terrain, useRelief, type Relief, type TerrainUniforms } from './innovation/terrain';
 
-/** Enquadramento de cada capítulo, na mesma ordem de INNOVATIONS. `narrow` é o recuo em telas estreitas. */
+/** Enquadramento de cada capítulo, a abertura e depois a ordem de INNOVATIONS. `narrow` é o recuo em telas estreitas. */
 const SHOTS: { pos: Vec3; target: Vec3; narrow: number }[] = [
+  { pos: [1.6, 5.0, 11.4], target: [0, 0.7, 0], narrow: 0.75 }, // abertura
   { pos: [1.2, 7.4, 9.6], target: [0.2, 0.9, 0.2], narrow: 1.35 }, // mapa do Convention
-  { pos: [-3.4, 7.2, 10.6], target: [0.1, 0.9, 0], narrow: 1.6 }, // City Explorer
-  { pos: [-1.6, 4.7, 6.4], target: [0.4, 3.1, -0.4], narrow: 0.7 }, // AgendaGuia
-  { pos: [4.6, 4.5, 5.6], target: [1.2, 3.1, -0.4], narrow: 0.7 }, // PDV
+  { pos: [-3.3, 7.8, 11.6], target: [0.5, 0.9, 0], narrow: 1.5 }, // City Explorer
+  { pos: [-1.5, 4.8, 7.2], target: [0.95, 3.1, -0.3], narrow: 1.0 }, // AgendaGuia
+  { pos: [4.2, 4.6, 6.6], target: [1.5, 3.1, -0.3], narrow: 1.0 }, // PDV
   { pos: [0.4, 5.1, 7.4], target: [0.2, 3.4, 0.4], narrow: 0.95 }, // Finanças e ponto
 ];
 
-const CONVENTION = 0;
-const EXPLORER = 1;
-const AGENDA = 2;
-const PDV = 3;
-const FINANCE = 4;
+const INTRO = 0;
+const CONVENTION = 1;
+const EXPLORER = 2;
+const AGENDA = 3;
+const PDV = 4;
+const FINANCE = 5;
 
 type Place = { name: string; u: number; v: number };
 
@@ -36,12 +38,12 @@ const PLACES: Record<string, Place> = {
 type ChapterRef = React.MutableRefObject<number>;
 type Shared = { chapter: ChapterRef; still: boolean; height: Relief };
 
-/** Vai de 0 a 1 com um leve salto quando o capítulo está ativo. */
-function useSpring(chapter: ChapterRef, id: number, delay = 0) {
+/** Vai de 0 a 1 com um leve salto quando um dos capítulos está ativo. */
+function useSpring(chapter: ChapterRef, ids: number[], delay = 0) {
   const s = useRef({ v: 0, speed: 0, wait: delay });
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.033);
-    const on = chapter.current === id;
+    const on = ids.includes(chapter.current);
     const st = s.current;
     st.wait = on ? Math.max(0, st.wait - dt) : delay;
     const goal = on && st.wait === 0 ? 1 : 0;
@@ -90,11 +92,11 @@ function pinTexture(color: string, icon: string) {
 
 /** Pino: disco com ícone, haste de luz e onda no chão. */
 const Marker: React.FC<
-  Shared & { u: number; v: number; color: string; texture: THREE.Texture; id: number; order: number; size?: number; stem?: number }
-> = ({ u, v, color, texture, id, order, size = 0.42, stem = 0.55, chapter, still, height }) => {
+  Shared & { u: number; v: number; color: string; texture: THREE.Texture; ids: number[]; order: number; size?: number; stem?: number }
+> = ({ u, v, color, texture, ids, order, size = 0.42, stem = 0.55, chapter, still, height }) => {
   const [x, z] = at(u, v);
   const y = useMemo(() => height(x, z), [height, x, z]);
-  const spring = useSpring(chapter, id, 0.35 + order * 0.07);
+  const spring = useSpring(chapter, ids, 0.35 + order * 0.07);
   const root = useRef<THREE.Group>(null);
   const head = useRef<THREE.Sprite>(null);
   const beam = useRef<THREE.Mesh>(null);
@@ -190,6 +192,9 @@ const LISTINGS: { u: number; v: number; kind: keyof typeof ICONS }[] = [
   { u: 0.375, v: 0.66, kind: 'hotel' },
 ];
 
+/** Os pinos já aparecem na abertura. */
+const MAP_CHAPTERS = [INTRO, CONVENTION];
+
 const KIND_COLOR = { hotel: '#2563eb', food: '#ea580c', sight: '#059669' };
 
 const ConventionMap: React.FC<Shared> = (shared) => {
@@ -209,7 +214,7 @@ const ConventionMap: React.FC<Shared> = (shared) => {
           {...shared}
           u={p.u}
           v={p.v}
-          id={CONVENTION}
+          ids={MAP_CHAPTERS}
           order={i}
           color={KIND_COLOR[p.kind]}
           texture={textures[p.kind]}
@@ -356,7 +361,8 @@ const Station: React.FC<
   const root = useRef<THREE.Group>(null);
   const body = useRef<THREE.Group>(null);
   const halo = useRef<THREE.Mesh>(null);
-  const spring = useSpring(chapter, id, 0.2);
+  const ids = useMemo(() => [id], [id]);
+  const spring = useSpring(chapter, ids, 0.2);
   const ground = useMemo(() => height(position[0], position[2]) + 0.12, [height, position]);
   const haloTexture = useMemo(
     () =>
@@ -434,22 +440,12 @@ const Rig: React.FC<{
     return () => window.removeEventListener('pointermove', onMove);
   }, []);
 
-  // Abre espaço para o texto: à esquerda no computador, embaixo no celular.
+  const wide = size.width >= 1024;
   useEffect(() => {
     const cam = camera as THREE.PerspectiveCamera;
-    const wide = size.width >= 1024;
     cam.fov = wide ? 40 : 54;
-    cam.setViewOffset(
-      size.width,
-      size.height,
-      wide ? -size.width * 0.17 : 0,
-      wide ? 0 : size.height * 0.19,
-      size.width,
-      size.height
-    );
-    cam.updateProjectionMatrix();
     return () => cam.clearViewOffset();
-  }, [camera, size]);
+  }, [camera, wide]);
 
   const pos = useMemo(() => new THREE.Vector3(), []);
   const look = useMemo(() => new THREE.Vector3(), []);
@@ -486,6 +482,10 @@ const Rig: React.FC<{
     }
     const aspect = size.width / size.height;
     if (aspect < 1) pos.multiplyScalar(1 + (1 - aspect) * THREE.MathUtils.lerp(a.narrow, b.narrow, t));
+    // Abre espaço para o texto: à esquerda no computador; no celular, em cima na abertura e embaixo nos capítulos.
+    const { width: w, height: h } = size;
+    const shift = THREE.MathUtils.lerp(-0.2, 0.19, THREE.MathUtils.smootherstep(s.p, 0.15, 0.85));
+    (camera as THREE.PerspectiveCamera).setViewOffset(w, h, wide ? -w * 0.17 : 0, wide ? 0 : h * shift, w, h);
     camera.position.copy(pos.add(look));
     camera.lookAt(look);
   });
@@ -496,6 +496,15 @@ type SceneProps = {
   /** Posição contínua do scroll em capítulos (0 = primeiro). */
   progress: React.MutableRefObject<number>;
   chapter: ChapterRef;
+};
+
+/** Avisa quando o relevo já está carregado e desenhado. */
+const Ready: React.FC<{ onReady: () => void }> = ({ onReady }) => {
+  useEffect(() => {
+    const id = requestAnimationFrame(onReady);
+    return () => cancelAnimationFrame(id);
+  }, [onReady]);
+  return null;
 };
 
 const AGENDA_POS: Vec3 = [0.4, 3.2, -0.4];
@@ -547,7 +556,7 @@ const World: React.FC<SceneProps & { still: boolean }> = ({ progress, chapter, s
   );
 };
 
-const InnovationScene: React.FC<SceneProps & { active: boolean }> = ({ progress, chapter, active }) => {
+const InnovationScene: React.FC<SceneProps & { active: boolean; onReady: () => void }> = ({ progress, chapter, active, onReady }) => {
   const still = useMemo(prefersReducedMotion, []);
   return (
     <Canvas
@@ -561,6 +570,7 @@ const InnovationScene: React.FC<SceneProps & { active: boolean }> = ({ progress,
       <directionalLight position={[-6, 9, 5]} intensity={1.25} color="#fff1d6" />
       <Suspense fallback={null}>
         <World progress={progress} chapter={chapter} still={still} />
+        <Ready onReady={onReady} />
       </Suspense>
     </Canvas>
   );

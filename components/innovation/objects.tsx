@@ -121,6 +121,105 @@ const Toast: React.FC<{
   );
 };
 
+type ChatLine = { from: 'cliente' | 'agente'; text: string };
+
+/** Celular com o agente de IA conversando. As mensagens entram uma a uma. */
+const ChatPhone: React.FC<{ lines: ChatLine[]; position: Vec3; rotationY?: number; still: boolean }> = ({
+  lines,
+  position,
+  rotationY = 0,
+  still,
+}) => {
+  const shown = useRef(-1);
+  const texture = useMemo(() => makeTexture(512, 1024, () => {}), []);
+  useEffect(() => () => texture.dispose(), [texture]);
+
+  const draw = (count: number) => {
+    const canvas = texture.image as HTMLCanvasElement;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = '#eef3ef';
+    ctx.fillRect(0, 0, 512, 1024);
+    ctx.fillStyle = '#065f46';
+    ctx.fillRect(0, 0, 512, 156);
+    ctx.fillStyle = '#34d399';
+    ctx.beginPath();
+    ctx.arc(76, 92, 36, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#064e3b';
+    ctx.font = `800 32px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('IA', 76, 104);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `700 36px ${FONT}`;
+    ctx.fillText('Agente de IA', 132, 86);
+    ctx.fillStyle = '#a7f3d0';
+    ctx.font = `500 26px ${FONT}`;
+    ctx.fillText('atende 24 horas', 132, 124);
+
+    let y = 190;
+    ctx.font = `500 31px ${FONT}`;
+    lines.slice(0, count).forEach((line) => {
+      const rows: string[] = [];
+      let row = '';
+      line.text.split(' ').forEach((word) => {
+        const next = row ? `${row} ${word}` : word;
+        if (ctx.measureText(next).width > 330) {
+          rows.push(row);
+          row = word;
+        } else row = next;
+      });
+      rows.push(row);
+      const w = Math.max(...rows.map((r) => ctx.measureText(r).width)) + 48;
+      const h = rows.length * 40 + 36;
+      const mine = line.from === 'agente';
+      const x = mine ? 512 - 26 - w : 26;
+      ctx.fillStyle = mine ? '#c6f6d5' : '#ffffff';
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 24);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      rows.forEach((r, i) => ctx.fillText(r, x + 24, y + 50 + i * 40));
+      y += h + 20;
+    });
+    texture.needsUpdate = true;
+  };
+
+  useFrame(({ clock }) => {
+    const count = still ? lines.length : Math.min(lines.length, 1 + Math.floor((clock.elapsedTime % 11) / 1.5));
+    if (count === shown.current) return;
+    shown.current = count;
+    draw(count);
+  });
+
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <RoundedSlab size={[1.02, 2.02, 0.1]} radius={0.14}>
+        <meshStandardMaterial color="#0f172a" roughness={0.3} metalness={0.5} />
+      </RoundedSlab>
+      <mesh position={[0, 0, 0.075]}>
+        <planeGeometry args={[0.94, 1.88]} />
+        <meshBasicMaterial map={texture} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+};
+
+/** Conversas de exemplo. */
+const AGENDA_CHAT: ChatLine[] = [
+  { from: 'cliente', text: 'Tem mesa para 8 no domingo?' },
+  { from: 'agente', text: 'Tem sim, às 12h30. Quer ver o cardápio?' },
+  { from: 'cliente', text: 'Quero! Pode reservar.' },
+  { from: 'agente', text: 'Reserva feita para domingo, 12h30. Aqui está o cardápio.' },
+];
+
+const PDV_CHAT: ChatLine[] = [
+  { from: 'cliente', text: 'Vocês têm chope para sábado?' },
+  { from: 'agente', text: 'Temos barril de 30 L em estoque. Agendo a retirada?' },
+  { from: 'cliente', text: 'Sim, às 10h.' },
+  { from: 'agente', text: 'Agendado para sábado, às 10h.' },
+];
+
 /** Pilha de moedas que cresce e recomeça. */
 const Coins: React.FC<{ position: Vec3; still: boolean }> = ({ position, still }) => {
   const refs = useRef<Array<THREE.Mesh | null>>([]);
@@ -185,7 +284,8 @@ export const CalendarBoard: React.FC<{ still: boolean }> = ({ still }) => {
           <meshStandardMaterial color="#dbeafe" roughness={0.5} />
         </mesh>
       ))}
-      <Toast title="Reserva confirmada" detail="PIX recebido" color="#059669" position={[1.05, -0.95, 0.5]} offset={4.5} still={still} />
+      <Toast title="Reserva confirmada" detail="Pelo agente de IA" color="#059669" position={[-0.85, -1.05, 0.5]} offset={4.5} still={still} />
+      <ChatPhone lines={AGENDA_CHAT} position={[1.95, -0.12, 0.35]} rotationY={-0.16} still={still} />
     </group>
   );
 };
@@ -252,7 +352,8 @@ export const PosTerminal: React.FC<{ still: boolean }> = ({ still }) => {
         <cylinderGeometry args={[0.72, 0.78, 0.1, 40]} />
         <meshStandardMaterial color="#cbd5e1" metalness={0.4} roughness={0.35} />
       </mesh>
-      <Toast title="Venda registrada" detail="Estoque e caixa em dia" color="#2563eb" position={[-1.0, 0.95, 0.4]} offset={4} still={still} />
+      <Toast title="Nota emitida" detail="NFC-e autorizada" color="#2563eb" position={[-1.0, 0.95, 0.4]} offset={4} still={still} />
+      <ChatPhone lines={PDV_CHAT} position={[1.95, -0.2, 0.35]} rotationY={-0.1} still={still} />
     </group>
   );
 };

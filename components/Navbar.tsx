@@ -9,14 +9,15 @@ import { useActiveSection } from '../utils/useActiveSection';
 
 const Navbar: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [overHero, setOverHero] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const sectionIds = useMemo(
     () => NAV_ITEMS.map((item) => item.href.replace('#', '')).filter(Boolean),
     []
   );
   const activeSection = useActiveSection(sectionIds);
-  /** No topo, a barra fica transparente sobre a abertura escura. */
-  const onDark = !isScrolled;
+  /** Sobre a abertura escura, a barra fica clara no texto e escura no fundo. */
+  const onDark = overHero;
 
   useEffect(() => {
     let ticking = false;
@@ -25,6 +26,8 @@ const Navbar: React.FC = () => {
       ticking = true;
       requestAnimationFrame(() => {
         setIsScrolled(window.scrollY > 20);
+        const hero = document.getElementById('inicio');
+        setOverHero(!!hero && hero.getBoundingClientRect().bottom > 60);
         ticking = false;
       });
     };
@@ -55,7 +58,9 @@ const Navbar: React.FC = () => {
           : 'z-[70] overflow-visible'
       } ${
         isScrolled
-          ? 'h-[calc(3.25rem+env(safe-area-inset-top,0px))] border-b border-brand/15 bg-white/85 backdrop-blur-md shadow-sm'
+          ? `h-[calc(3.25rem+env(safe-area-inset-top,0px))] border-b backdrop-blur-md ${
+              onDark ? 'border-white/10 bg-[#050d24]/70' : 'border-brand/15 bg-white/85 shadow-sm'
+            }`
           : 'h-[calc(5rem+env(safe-area-inset-top,0px))] bg-transparent'
       }`}
       style={{

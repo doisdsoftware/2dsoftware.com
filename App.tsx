@@ -8,8 +8,7 @@ import Features from './components/Features';
 import TechSection from './components/TechSection';
 import GlobeSection from './components/GlobeSection';
 import Portfolio from './components/Portfolio';
-import Clients from './components/Clients';
-import InnovationSection from './components/InnovationSection';
+import Systems from './components/Systems';
 import SitesSection from './components/SitesSection';
 import Footer from './components/Footer';
 import ConsentGate from './components/ConsentGate';
@@ -48,7 +47,7 @@ const App: React.FC = () => {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  /* overflow-x-clip (e não hidden) mantém o position: sticky da seção 3D funcionando.
+  /* overflow-x-clip (e não hidden) mantém o position: sticky das seções que avançam com o scroll funcionando.
      Navbar e gates fixos ficam FORA do wrapper: em vários
      navegadores mobile, fixed + overflow no ancestral quebra hit-testing/toques. */
   return (
@@ -62,8 +61,7 @@ const App: React.FC = () => {
           <GlobeSection />
           <Products />
           <Portfolio />
-          <Clients />
-          <InnovationSection />
+          <Systems />
           <SitesSection />
           <Features />
           <TechSection />

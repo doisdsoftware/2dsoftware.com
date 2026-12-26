@@ -21,37 +21,34 @@ const IMAGE_MAP: Record<string, string> = {
 };
 
 // Earth textures imported as ES modules (Vite resolves to hashed URLs)
-import earthDayImg from '../textures/earth-day.jpg';
+import earthDayImg from '../textures/earth-day.webp';
+import earthDaySmallImg from '../textures/earth-day-m.webp';
 import earthNormalImg from '../textures/earth-normal.jpg';
 import earthCloudsImg from '../textures/earth-clouds.png';
 
-// Fresnel atmosphere shader – glows brighter at the planet's rim
+// Atmosfera: mais clara na borda do planeta
 const ATMO_VERT = `
   varying vec3 vNormal;
-  varying vec3 vViewDir;
+  varying vec3 vView;
   void main() {
-    vec4 worldPos = modelMatrix * vec4(position, 1.0);
-    vViewDir = normalize(cameraPosition - worldPos.xyz);
+    vec4 p = modelViewMatrix * vec4(position, 1.0);
     vNormal = normalize(normalMatrix * normal);
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    vView = normalize(-p.xyz);
+    gl_Position = projectionMatrix * p;
   }
 `;
 const ATMO_FRAG = `
-  uniform float uTime;
-  uniform vec3 uColor;
   varying vec3 vNormal;
-  varying vec3 vViewDir;
+  varying vec3 vView;
   void main() {
-    float fresnel = 1.0 - dot(vNormal, vViewDir);
-    fresnel = pow(fresnel, 3.5);
-    float pulse = 0.92 + 0.08 * sin(uTime * 1.2);
-    float alpha = fresnel * pulse * 0.85;
-    gl_FragColor = vec4(uColor, alpha);
+    float rim = pow(1.0 - max(dot(normalize(vNormal), normalize(vView)), 0.0), 3.0);
+    gl_FragColor = vec4(0.72, 0.9, 1.0, rim * 0.85);
   }
 `;
 
 // Globe sizing defaults and visual bleed configuration
 const GLOBE_RADIUS_DEFAULT = 2.4; // default globe radius
+const GLOBE_START: [number, number, number] = [-0.24, -0.72, 0];
 const TOP_EXTEND_DEFAULT = 48;
 const BOTTOM_EXTEND_DEFAULT = 28;
 
@@ -283,8 +280,9 @@ const EarthScene: React.FC<{
   radius: number;
   dragRef: React.MutableRefObject<any>;
 }> = ({ radius, dragRef }) => {
+  const { gl, size } = useThree();
   const [dayMap, normalMap, cloudMap] = useLoader(THREE.TextureLoader, [
-    earthDayImg,
+    size.width < 640 ? earthDaySmallImg : earthDayImg,
     earthNormalImg,
     earthCloudsImg,
   ]);
@@ -297,9 +295,22 @@ const EarthScene: React.FC<{
       tex.generateMipmaps = true;
       tex.minFilter = THREE.LinearMipmapLinearFilter;
       tex.magFilter = THREE.LinearFilter;
+      tex.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
       tex.needsUpdate = true;
     });
-  }, [dayMap, normalMap, cloudMap]);
+  }, [dayMap, normalMap, cloudMap, gl]);
+
+  const atmosphere = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: ATMO_VERT,
+        fragmentShader: ATMO_FRAG,
+        transparent: true,
+        depthWrite: false,
+      }),
+    []
+  );
+  useEffect(() => () => atmosphere.dispose(), [atmosphere]);
 
   // Cloud layer independent rotation
   const cloudRef = useRef<THREE.Mesh>(null);
@@ -326,23 +337,26 @@ const EarthScene: React.FC<{
           dragRef.current.down = false;
         }}
       >
-        <sphereGeometry args={[radius, 48, 48]} />
+        <sphereGeometry args={[radius, 96, 64]} />
         <meshStandardMaterial
           map={dayMap}
           normalMap={normalMap}
-          normalScale={new THREE.Vector2(1.2, 1.2)}
-          metalness={0.05}
-          roughness={0.55}
+          normalScale={new THREE.Vector2(0.9, 0.9)}
+          metalness={0}
+          roughness={0.72}
         />
       </mesh>
 
       {/* Cloud layer */}
       <mesh ref={cloudRef as any}>
-        <sphereGeometry args={[radius * 1.008, 48, 48]} />
-        <meshStandardMaterial map={cloudMap} transparent opacity={0.55} depthWrite={false} />
+        <sphereGeometry args={[radius * 1.008, 96, 64]} />
+        <meshStandardMaterial map={cloudMap} transparent opacity={0.5} depthWrite={false} />
       </mesh>
 
-      
+      {/* Borda clara da atmosfera */}
+      <mesh material={atmosphere} raycast={() => null}>
+        <sphereGeometry args={[radius * 1.012, 96, 64]} />
+      </mesh>
     </>
   );
 };
@@ -875,7 +889,6 @@ const GlobeApps: React.FC = () => {
       if ((dragRef.current && dragRef.current.down)) return;
       if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       g.rotation.y += 0.12 * delta;
-      g.rotation.x += 0.01 * delta;
     });
     return null;
   };
@@ -1070,7 +1083,8 @@ const GlobeApps: React.FC = () => {
 
         <AutoRotate />
 
-        <group ref={groupRef}>
+        {/* Começa com o Brasil de frente. */}
+        <group ref={groupRef} rotation={GLOBE_START}>
           {/* connections particles (moved inside group so they rotate with the globe) */}
           <Connections positions={positions} radius={globeRadius} />
 
@@ -1091,7 +1105,7 @@ const GlobeApps: React.FC = () => {
 
       {/* title: desktop uses original dark heading; mobile shows single-line variation */}
       {viewportW < 640 ? (
-        <h2 className="font-bold text-center text-slate-900" style={{ position: 'absolute', top: '12px', left: '50%', transform: 'translateX(-50%)', textShadow: '0 4px 12px rgba(0,0,0,0.45)', zIndex: 80, pointerEvents: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '90%', fontSize: '20px', lineHeight: '1' }}>
+        <h2 className="font-bold text-center text-slate-900" style={{ position: 'absolute', top: '12px', left: '50%', transform: 'translateX(-50%)', textShadow: '0 2px 10px rgba(255,255,255,0.7)', zIndex: 80, pointerEvents: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '90%', fontSize: '20px', lineHeight: '1' }}>
           Gire o globo e veja nossos apps
         </h2>
       ) : (

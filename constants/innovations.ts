@@ -10,7 +10,7 @@ export type Innovation = {
   linkLabel: string;
 };
 
-/** A ordem precisa ser a mesma de SHOTS em components/InnovationScene.tsx. */
+/** A ordem precisa ser a mesma de SHOTS em components/InnovationScene.tsx, que começa com a abertura. */
 export const INNOVATIONS: Innovation[] = [
   {
     id: 'convention',
@@ -43,13 +43,13 @@ export const INNOVATIONS: Innovation[] = [
   {
     id: 'agendaguia',
     short: 'AgendaGuia',
-    kicker: 'Agenda online',
-    title: 'A reserva chega pronta para a equipe',
-    body: 'O cliente ou o guia de turismo escolhe o dia e o serviço. A equipe vê grupos, horários e pagamentos no mesmo calendário.',
+    kicker: 'AgendaGuia',
+    title: 'O agente de IA atende e agenda por você',
+    body: 'Pela integração oficial da Meta, um agente de IA conversa com o cliente no WhatsApp e faz a reserva na agenda, 24 horas por dia.',
     points: [
-      'PIX e comprovante pelo WhatsApp',
-      'Limites e horários para cada serviço',
-      'No Rancho do Tio Lé e na The Brothers Suspensões',
+      'Passa informações, envia catálogos e tira dúvidas',
+      'Reserva direto na agenda, a qualquer hora',
+      'Relatórios e gráficos para a empresa',
     ],
     href: 'https://agendaguia-production.up.railway.app/',
     linkLabel: 'Abrir o AgendaGuia',
@@ -58,12 +58,12 @@ export const INNOVATIONS: Innovation[] = [
     id: 'pdv',
     short: 'PDV online',
     kicker: 'Ponto de venda',
-    title: 'Venda, estoque e nota na mesma tela',
-    body: 'O PDV registra vendas, controla o caixa e emite notas fiscais pelo navegador, no computador do balcão ou no celular.',
+    title: 'Venda, emita nota e atenda online',
+    body: 'Um ponto de venda completo para o seu comércio, com um agente de IA no WhatsApp que consulta o sistema e agenda sozinho.',
     points: [
-      'Fechamento de caixa e relatórios',
-      'Controle de produtos e estoque',
-      'Na Massas Paparazzi e na Milênio Distribuidora',
+      'NFC-e, NF-e, loja, cardápio por QR e fidelidade',
+      'Mensal, sem instalação e sem custo de implementação',
+      'Suporte online 24 horas',
     ],
     href: 'https://pdvonline.2dsoftware.com.br/login',
     linkLabel: 'Abrir o PDV',

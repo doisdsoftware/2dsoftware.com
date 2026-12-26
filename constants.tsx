@@ -20,8 +20,8 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Sobre', href: '#sobre' },
   { label: 'Globo', href: '#ecossistema' },
   { label: 'Produtos', href: '#produtos' },
-  { label: 'Portfólio', href: '#portfolio' },
-  { label: 'Inovações', href: '#inovacoes' },
+  { label: 'Parceiros', href: '#portfolio' },
+  { label: 'Sistemas', href: '#sistemas' },
   { label: 'Sites', href: '#sites' },
   { label: 'Vantagens', href: '#vantagens' },
 ];
@@ -32,16 +32,16 @@ export const PRODUCTS: Product[] = [
   {
     id: 'fidelidade',
     title: 'PDV',
-    description: 'Ponto de venda online para registrar vendas, controlar caixa, emitir notas fiscais e acompanhar o fluxo do estabelecimento em tempo real.',
+    description: 'Ponto de venda completo para o seu comércio vender, emitir nota e atender online. Mensal, sem instalação e sem custo de implementação.',
     icon: <Receipt className="w-8 h-8" />,
     href: 'https://pdvonline.2dsoftware.com.br/login',
     image: imgFidelidade,
     features: [
-      'Vendas e fechamento de caixa',
-      'Emissão de notas fiscais',
-      'Controle de produtos e estoque',
-      'Relatórios e histórico de movimentação',
-      'Acesso web de qualquer dispositivo'
+      'NFC-e e NF-e',
+      'Loja online e cardápio por QR',
+      'Programa de fidelidade',
+      'Agente de IA no WhatsApp, com integração da Meta',
+      'Suporte online 24 horas'
     ]
   },
   {
@@ -74,15 +74,14 @@ export const PRODUCTS: Product[] = [
   {
     id: 'agendaguia',
     title: 'AgendaGuia',
-    description: 'Agenda online para receber reservas de clientes e grupos, com horários por serviço, PIX e WhatsApp no mesmo painel.',
+    description: 'Um agente de IA conversa com o cliente pelo WhatsApp, com integração oficial da Meta, e reserva tudo na agenda 24 horas por dia.',
     icon: <CalendarCheck className="w-8 h-8" />,
     href: 'https://agendaguia-production.up.railway.app/',
     features: [
-      'Calendário com as reservas de cada dia',
-      'Horários e limites definidos por serviço',
-      'Pagamento por PIX com comprovante pelo WhatsApp',
-      'Cadastro de guias de turismo e dos grupos que eles trazem',
-      'Acesso próprio para a equipe do estabelecimento'
+      'Integração oficial da Meta com o WhatsApp',
+      'Informações, catálogos e dúvidas na conversa',
+      'Reservas na agenda 24 horas por dia',
+      'Relatórios e gráficos para a empresa'
     ]
   },
   {
